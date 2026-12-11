@@ -193,12 +193,12 @@ def patch_pareto_html(html: str, metrics: dict) -> str:
 
 
 def fmt_us_cell(us: float) -> str:
-    """Format a microsecond cell for blincs-paper's all-us table (warm ms-band tint for >= 1,000 us)."""
+    """Format a microsecond cell for blincs-paper's all-us table."""
     if us >= 1000.0:
         # Round to 3 significant figures cleanly (1,630 / 11,000 / 246,000)
         ms_lbl = fmt_time_us(us, compact=True)
         rounded = int(round(us, -1 if us < 10000 else (-2 if us < 100000 else -3)))
-        return f'<td class="num ms-band" title="{ms_lbl}">{rounded:,}</td>'
+        return f'<td class="num" title="{ms_lbl}">{rounded:,}</td>'
     if us < 20.0:
         whole, frac = f"{us:.1f}".split(".")
         return f'<td class="num">{whole}<span class="dec">.{frac}</span></td>'
@@ -314,7 +314,7 @@ def run_self_test() -> int:
     )
     paper_out = patch_blincs_paper_index(paper_in, sample_metrics)
     assert "<strong>1.62 ms</strong> sign, <strong>7.35 µs</strong> verify" in paper_out, paper_out
-    assert '<td class="num ms-band" title="1.62 ms">1,620</td><td class="num">7<span class="dec">.3</span></td><td class="num">147</td>' in paper_out, paper_out
+    assert '<td class="num" title="1.62 ms">1,620</td><td class="num">7<span class="dec">.3</span></td><td class="num">147</td>' in paper_out, paper_out
     assert '"v64": 7.35' in paper_out, paper_out
 
     table = render_readme_table(sample_metrics)

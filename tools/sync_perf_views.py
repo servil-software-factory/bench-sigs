@@ -192,6 +192,19 @@ def patch_pareto_html(html: str, metrics: dict) -> str:
     return out
 
 
+def fmt_us_cell(us: float) -> str:
+    """Format a microsecond cell for blincs-paper's all-us table (warm ms-band tint for >= 1,000 us)."""
+    if us >= 1000.0:
+        # Round to 3 significant figures cleanly (1,630 / 11,000 / 246,000)
+        ms_lbl = fmt_time_us(us, compact=True)
+        rounded = int(round(us, -1 if us < 10000 else (-2 if us < 100000 else -3)))
+        return f'<td class="num ms-band" title="{ms_lbl}">{rounded:,}</td>'
+    if us < 20.0:
+        whole, frac = f"{us:.1f}".split(".")
+        return f'<td class="num">{whole}<span class="dec">.{frac}</span></td>'
+    return f'<td class="num">{round(us):,}</td>'
+
+
 def patch_blincs_paper_index(html: str, metrics: dict) -> str:
     """Deterministically sync Apple M6 BLINCS + contender numbers into blincs-paper/docs/index.html."""
     m6 = metrics["hosts"]["apple-m6"]["contenders"]
@@ -199,6 +212,9 @@ def patch_blincs_paper_index(html: str, metrics: dict) -> str:
     s64_s = fmt_time_us(bl["sign"]["64 B"], compact=True)
     v64_s = fmt_time_us(bl["verify"]["64 B"], compact=True)
     v1m_s = fmt_time_us(bl["verify"]["1 MiB"], compact=True)
+    s64_td = fmt_us_cell(bl["sign"]["64 B"])
+    v64_td = fmt_us_cell(bl["verify"]["64 B"])
+    v1m_td = fmt_us_cell(bl["verify"]["1 MiB"])
 
     # 1. Update prose callout
     html = re.sub(
@@ -213,10 +229,10 @@ def patch_blincs_paper_index(html: str, metrics: dict) -> str:
         html,
         count=1,
     )
-    # 2. Update BLINCS row in the compact table
+    # 2. Update BLINCS row in the compact all-µs table
     html = re.sub(
-        r'(<tr class="hl" data-scheme="blincs">.*?<td class="num">48 B</td><td class="num">)[^<]+(</td><td class="num">)[^<]+(</td><td class="num">)[^<]+(</td></tr>)',
-        rf"\g<1>{s64_s}\g<2>{v64_s}\g<3>{v1m_s}\g<4>",
+        r'(<tr class="hl" data-scheme="blincs">.*?<td class="num">48 B</td>)(?:<td\b[^>]*>.*?</td>){3}(</tr>)',
+        rf"\g<1>{s64_td}{v64_td}{v1m_td}\g<2>",
         html,
         count=1,
     )
@@ -298,6 +314,7 @@ def run_self_test() -> int:
     )
     paper_out = patch_blincs_paper_index(paper_in, sample_metrics)
     assert "<strong>1.62 ms</strong> sign, <strong>7.35 µs</strong> verify" in paper_out, paper_out
+    assert '<td class="num ms-band" title="1.62 ms">1,620</td><td class="num">7<span class="dec">.3</span></td><td class="num">147</td>' in paper_out, paper_out
     assert '"v64": 7.35' in paper_out, paper_out
 
     table = render_readme_table(sample_metrics)

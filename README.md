@@ -55,14 +55,47 @@ Measured across **6 quiet bare-metal hosts** (2 Apple Silicon Macs on AC power w
 | Machine | Scheme | KeyGen | Sign 64 B | Verify 64 B | Sign 1 MiB | Verify 1 MiB |
 |---|---|---:|---:|---:|---:|---:|
 | **Apple M6** *(bare metal)* | **BLINCS** | **31.49 ms** | **1.63 ms** | **9.07 µs** | **1.90 ms** | **147.71 µs** |
+|      | Bonsai (Regular) | 13.52 ms | 11.02 ms | 43.39 µs | 264.96 ms | 625.68 µs |
 |      | Bonsai (Custody) | 1.73 s | 18.21 ms | 43.40 µs | 18.90 ms | 625.55 µs |
+|      | leanSPHINCS | 32.91 ms | 4.67 ms | 107.99 µs | 5.69 ms | 1.16 ms |
+|      | SLH-DSA-128f | 506.97 µs | 11.87 ms | 713.48 µs | 15.02 ms | 2.29 ms |
+|      | SLH-DSA-128s | 32.48 ms | 246.35 ms | 246.81 µs | 249.53 ms | 1.81 ms |
 | **Apple M4** *(bare metal)* | **BLINCS** | **36.20 ms** | **1.92 ms** | **10.36 µs** | **2.23 ms** | **167.14 µs** |
+|      | Bonsai (Regular) | 15.15 ms | 12.25 ms | 48.91 µs | 299.17 ms | 709.72 µs |
 |      | Bonsai (Custody) | 1.94 s | 20.21 ms | 48.66 µs | 21.00 ms | 708.54 µs |
+|      | leanSPHINCS | 40.09 ms | 5.62 ms | 118.04 µs | 6.76 ms | 1.29 ms |
+|      | SLH-DSA-128f | 590.01 µs | 13.82 ms | 826.45 µs | 17.30 ms | 2.53 ms |
+|      | SLH-DSA-128s | 37.10 ms | 282.50 ms | 280.94 µs | 287.62 ms | 1.97 ms |
 | **Ryzen 7 9700X** *(Zen 5 AVX-512)* | **BLINCS** | **13.75 ms** | **674.28 µs** | **4.91 µs** | **795.54 µs** | **65.00 µs** |
+|      | Bonsai (Regular) | 12.79 ms | 10.75 ms | 43.72 µs | 240.26 ms | 568.95 µs |
+|      | Bonsai (Custody) | 1.64 s | 17.64 ms | 43.83 µs | 18.20 ms | 569.17 µs |
+|      | leanSPHINCS | 82.37 ms | 11.31 ms | 160.82 µs | 12.77 ms | 1.68 ms |
+|      | SLH-DSA-128f | 159.69 µs | 3.76 ms | 316.00 µs | 6.99 ms | 1.92 ms |
+|      | SLH-DSA-128s | 10.13 ms | 77.13 ms | 118.45 µs | 80.39 ms | 1.72 ms |
 | **EPYC 9255** *(Zen 5 AVX-512)* | **BLINCS** | **17.21 ms** | **842.40 µs** | **6.44 µs** | **992.72 µs** | **81.31 µs** |
+|      | Bonsai (Regular) | 16.18 ms | 13.61 ms | 55.31 µs | 302.33 ms | 717.34 µs |
+|      | Bonsai (Custody) | 2.07 s | 22.24 ms | 55.27 µs | 22.96 ms | 719.65 µs |
+|      | leanSPHINCS | 103.53 ms | 14.25 ms | 202.88 µs | 16.05 ms | 2.13 ms |
+|      | SLH-DSA-128f | 200.32 µs | 4.72 ms | 396.19 µs | 8.77 ms | 2.43 ms |
+|      | SLH-DSA-128s | 12.83 ms | 97.55 ms | 150.48 µs | 101.50 ms | 2.18 ms |
 | **Xeon Gold 6330** *(Ice Lake AVX-512)* | **BLINCS** | **57.37 ms** | **2.80 ms** | **15.40 µs** | **3.33 ms** | **273.37 µs** |
+|      | Bonsai (Regular) | 49.17 ms | 40.82 ms | 162.36 µs | 969.48 ms | 2.29 ms |
+|      | Bonsai (Custody) | 6.29 s | 67.01 ms | 162.29 µs | 69.49 ms | 2.29 ms |
+|      | leanSPHINCS | 243.17 ms | 34.11 ms | 567.33 µs | 39.08 ms | 5.74 ms |
+|      | SLH-DSA-128f | 454.31 µs | 10.68 ms | 952.39 µs | 22.60 ms | 6.91 ms |
+|      | SLH-DSA-128s | 28.83 ms | 219.05 ms | 372.76 µs | 231.10 ms | 6.32 ms |
 | **2× EPYC 7443** *(Zen 3 AVX2)* | **BLINCS** | **55.25 ms** | **2.69 ms** | **11.27 µs** | **3.11 ms** | **218.89 µs** |
+|      | Bonsai (Regular) | 21.68 ms | 18.42 ms | 73.78 µs | 401.58 ms | 948.23 µs |
+|      | Bonsai (Custody) | 2.77 s | 29.96 ms | 73.76 µs | 30.79 ms | 953.78 µs |
+|      | leanSPHINCS | 121.46 ms | 16.85 ms | 260.28 µs | 19.10 ms | 2.70 ms |
+|      | SLH-DSA-128f | 283.08 µs | 6.68 ms | 551.52 µs | 11.93 ms | 3.17 ms |
+|      | SLH-DSA-128s | 18.03 ms | 136.69 ms | 207.65 µs | 142.24 ms | 2.82 ms |
 | **AmpereOne (VM)** *(ARM64 VM)* | **BLINCS** | **155.08 ms** | **7.54 ms** | **26.49 µs** | **9.02 ms** | **686.63 µs** |
+|      | Bonsai (Regular) | 25.64 ms | 21.57 ms | 89.69 µs | 500.94 ms | 1.17 ms |
+|      | Bonsai (Custody) | 3.28 s | 35.63 ms | 89.88 µs | 36.51 ms | 1.16 ms |
+|      | leanSPHINCS | 206.86 ms | 27.77 ms | 280.23 µs | 30.76 ms | 3.05 ms |
+|      | SLH-DSA-128f | 1.21 ms | 28.47 ms | 1.70 ms | 35.14 ms | 5.00 ms |
+|      | SLH-DSA-128s | 77.57 ms | 590.09 ms | 585.99 µs | 596.95 ms | 3.86 ms |
 <!-- END:CANONICAL_7HOST_TABLE -->
 
 ### Lattice & AES/VOLE baselines (64 B & 1 MiB, same 7 hosts)

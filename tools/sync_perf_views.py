@@ -31,6 +31,7 @@ HOSTS = [
     ("x86-epyc-9255", "EPYC 9255", "Zen 5 AVX-512"),
     ("x86-icelake", "Xeon Gold 6330", "Ice Lake AVX-512"),
     ("x86-avx2", "2× EPYC 7443", "Zen 3 AVX2"),
+    ("x86-zeus-win11", "Ryzen 9 3900X (Win11)", "Zen 2 AVX2 · Win11"),
     ("arm-vm", "AmpereOne (VM)", "ARM64 VM"),
 ]
 

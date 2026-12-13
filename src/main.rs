@@ -155,9 +155,9 @@ impl Contender {
         match self {
             Self::Blincs128 => (
                 "https://github.com/servil-software-factory/blincs",
-                "0.1.0 (BLINCS-128 = SLINCS-128[BLAKE3], rev 2026-12-10-r2 + blake3-servil-core 0.18.0)",
-                "99b5a194039ebf5abdb48a085d5bd97db8f2b6a5",
-                "7330aa29e1f74b37f69c8702cb3e97fb845f9ab07aad9c51840f12488bf2c415",
+                "0.1.0 (BLINCS = SLINCS-128[BLAKE3], rev 2026-12-10-r2 + blake3-servil-core 0.19.0+dev.3094a39a)",
+                "2527aeddf173e12c0257cbcf9f0db425702e5224",
+                "1572b2be967230e75108c8932270de7e132595dbef62263c6aeee7460b23cac4",
             ),
             Self::BonsaiRegular | Self::BonsaiCustody => (
                 "https://github.com/valargroup/bonsai",
@@ -610,6 +610,26 @@ fn read_cpu_model() -> String {
             let s = String::from_utf8_lossy(&out.stdout).trim().to_owned();
             if !s.is_empty() {
                 return s;
+            }
+        }
+    }
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    {
+        let max_ext = core::arch::x86_64::__cpuid(0x8000_0000).eax;
+        if max_ext >= 0x8000_0004 {
+            let mut bytes = [0u8; 48];
+            for (idx, leaf) in [0x8000_0002u32, 0x8000_0003, 0x8000_0004].into_iter().enumerate() {
+                let r = core::arch::x86_64::__cpuid(leaf);
+                let base = idx * 16;
+                bytes[base..base + 4].copy_from_slice(&r.eax.to_le_bytes());
+                bytes[base + 4..base + 8].copy_from_slice(&r.ebx.to_le_bytes());
+                bytes[base + 8..base + 12].copy_from_slice(&r.ecx.to_le_bytes());
+                bytes[base + 12..base + 16].copy_from_slice(&r.edx.to_le_bytes());
+            }
+            let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+            let brand = String::from_utf8_lossy(&bytes[..end]).trim().to_owned();
+            if !brand.is_empty() {
+                return brand;
             }
         }
     }

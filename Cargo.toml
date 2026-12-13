@@ -5,8 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
-blincs = { git = "https://github.com/servil-software-factory/blincs", rev = "2527aeddf173e12c0257cbcf9f0db425702e5224" }
-blincs-verify = { git = "https://github.com/servil-software-factory/blincs", rev = "2527aeddf173e12c0257cbcf9f0db425702e5224" }
+blincs = { git = "https://github.com/servil-software-factory/blincs", rev = "90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61" }
+blincs-verify = { git = "https://github.com/servil-software-factory/blincs", rev = "90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61" }
 zpq-blake2-160 = { git = "https://github.com/valargroup/bonsai", rev = "8b4c6d7087b2683f7feca6bfa0b8f242496d946d", default-features = false, features = ["sign"] }
 # leanSPHINCS as ethereum/lean-sphincs specifies it (36 B PK, 5,646 B sig, [5,5,18] HT, 16x2^10 FORS, WOTS+C 36x16 sum 340).
 # default-features = false, features = ["signing"] disables parallel keygen: strictly single-core, like every contender.

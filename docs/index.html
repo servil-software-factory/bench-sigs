@@ -203,7 +203,7 @@ footer.appendix code { font-size: 10.5px; word-break: break-all; }
 <body>
 <h1>Post-quantum signatures: BLINCS, Bonsai, leanSPHINCS, SLH-DSA, FN-DSA-512, ML-DSA-44 &amp; FAEST-EM-128s, with pre-quantum Ed25519, ECDSA and RSA for scale</h1>
 <p class="sub">
-  Single-core, bare-metal comparison of post-quantum signature schemes across 7 CPUs (Apple M6/M4, Zen 5, Ice Lake, Zen 3, AmpereOne) plus <b>ARM Cortex-M (M4/M33 &amp; M55 Helium MVE)</b> —
+  Single-core native comparison of post-quantum signature schemes across 7 hosts (6 bare-metal CPUs — Apple M6/M4, Zen 5 (×2), Ice Lake, Zen 3 — plus an AmpereOne cloud VM) and <b>Arm Cortex-M (M4/M33 &amp; M55 Helium MVE)</b> —
   weighting <b>signature &amp; verifying-key wire size</b> alongside verification latency, signing latency, key generation, and large-message scaling.
   Toggle groups (<b>pq-hash</b>, <b>pq-other</b>, <b>prequantum</b>) or individual algorithms in the bar below; overshadowed implementations of the same algorithm (<code>ML-DSA-44 (mldsa-native)</code>) and <code>ECDSA P-256</code> start off by default to keep the charts uncluttered.
 </p>
@@ -257,7 +257,7 @@ footer.appendix code { font-size: 10.5px; word-break: break-all; }
 <h2>2. Size × Speed trade-off explorer (Pareto frontier)</h2>
 <p class="sub" style="margin-bottom:8px">
   Bottom-left is smaller and faster. Toggle <b>Signature only</b> vs <b>Verifying key + Signature</b> in the sticky bar to see how ML-DSA-44's 1,312 B public key shifts the total wire comparison. Hover any point for cycles, IPC, and assumptions.
-  &nbsp;<a href="./pareto-3way.html" style="font-weight:600;color:#4f46e5;text-decoration:underline">Open interactive 3-way Pareto frontier (Sign × Verify × Sig Size) →</a>
+  &nbsp;<a href="./pareto-3way.html" style="font-weight:600;color:#4f46e5;text-decoration:underline">3-way Pareto frontier (Sign × Verify × Sig Size) →</a>  &nbsp;&middot;&nbsp;<a href="./slincs-matched-pareto-3way.html" style="font-weight:600;color:#4f46e5;text-decoration:underline">Matched-primitive SLINCS Pareto explorer →</a>
 </p>
 <div class="symbol-legend compact" id="pareto-legend" aria-hidden="true"></div>
 <div class="two-col">
@@ -352,11 +352,11 @@ footer.appendix code { font-size: 10.5px; word-break: break-all; }
     <dt>Hardware ground truth</dt>
     <dd><code>ML-DSA-44</code> (m4f), <code>FN-DSA-512</code> (<code>fndsa_provisional-512</code> m4f), <code>SLH-DSA-128s</code> (clean), and <code>SLH-DSA-128f</code> (clean) use direct STM32F407VG cycle, stack, and Flash measurements from <code>mupq/pqm4</code> (<code>benchmarks.csv</code>). <code>Bonsai (Regular)</code> uses ValarGroup's direct physical <b>Keystone 3</b> Cortex-M4 (@ 204 MHz, QSPI flash + 32 KiB cache, PR #15 w/ <code>lib25519</code> SHA-512 asm) measurements: 661.0M KG / 712.0M Sign / 4.04M Verify cycles (3.24 s / 3.49 s / 19.8 ms at 204 MHz; Custody scales directly from those measured per-block rates). <code>FAEST-EM-128s</code> is cross-checked against <code>pqm4</code>'s sister VOLE-in-the-head scheme <code>aimer128s</code> (277.4M Sign / 225.1M Verify cycles).</dd>
     <dt>Cross-compiled Flash &amp; stack</dt>
-    <dd>Bare-metal <code>thumbv8m.main-none-eabihf</code> linked ELFs (<code>opt-level="s"</code>, LTO, zero heap, zero ROM tables, <code>0 B</code> data, <code>4 B</code> bss, using Z3-proved <code>blake3-servil-core</code> exclusively): <b>BLINCS (rev 2026-12-10-r2)</b> <code>blincs-verify::verify</code> full linked M33 ELF is <b>37.9 KiB</b> (<code>38,794 B</code>, incl. BLAKE3 asm &amp; self-test, <code>0 B</code> ROM lookup tables).</dd>
+    <dd>Bare-metal <code>thumbv8m.main-none-eabihf</code> linked ELFs (<code>opt-level="s"</code>, LTO, zero heap, zero ROM tables, <code>0 B</code> data, <code>4 B</code> bss, using Z3-proved <code>blake3-servil-core</code> exclusively): <b>BLINCS</b> <code>blincs-verify::verify</code> full linked M33 ELF is <b>37.9 KiB</b> (<code>38,794 B</code>, incl. BLAKE3 asm &amp; self-test, <code>0 B</code> ROM lookup tables).</dd>
     <dt>Primitive cycle calibration</dt>
     <dd><b>BLAKE3</b>: Z3-proved &amp; QEMU Cortex-M33/M55 verified <code>blake3-servil-core</code> Thumb-2 kernels (pure integer — leaves <code>CONTROL.FPCA = 0</code> untouched on RTOSes) using deferred-rotation barrel-shifter fusion (-220 <code>ror.w</code>) and <code>r12</code> column↔diagonal handoff (-26 <code>ldr/str</code>): ~757.1 cyc/block on M33/M4F and ~650 cyc/block on 4-lane Helium M55 (<code>c/blake3_mve_thumbv8m.S</code>). <b>SHA-256 / SHA-512</b>: hardware measures ~2,822 cyc/SHA-256 and 9,384 cyc/SHA-512 (46 µs @ 204 MHz with <code>lib25519</code> asm); zero-wait-state M55 models 4-lane MVE SHA-256 (~1,250 cyc/block) + scalar SHA-512 (~3,600 cyc/block — Helium MVE has no 64-bit integer SIMD).</dd>
     <dt>Key takeaways</dt>
-    <dd>On Cortex-M4F / M33 (@ 168 MHz), <b>BLINCS (rev 2026-12-10-r2)</b> verifies in exactly <b>560 single-block standard BLAKE3 compressions</b> (<b>439k cyc = 2.61 ms</b> — <b>3.24× (faster)</b> than <code>pqm4</code> ML-DSA-44 and <b>17× (faster)</b> than <code>pqm4</code> SLH-DSA-128s, zero variance), signs in <b>1.26 s</b> (<b>0.46 s</b> on M55 Helium MVE @ 400 MHz, <code>4 KiB</code> Flash cache, zero grinding), with <b>6,656 B</b> signatures, <b>48 B</b> verifying keys, <code>≥128-bit</code> QROM security at <code>U = 2⁵⁰, q ≤ 2³⁰</code>, and zero ROM lookup tables.</dd>
+    <dd>On Cortex-M4F / M33 (@ 168 MHz, modeled), <b>BLINCS</b> verifies messages of 0–64 bytes in exactly <b>560 single-block standard BLAKE3 compressions</b> (<b>439k cyc = 2.61 ms</b>; modeled verification time is <b>1/3.24</b> of published <code>pqm4</code> ML-DSA-44 and <b>1/17</b> of published <code>pqm4</code> SLH-DSA-128s, fixed compression count), signs in <b>1.26 s</b> (<b>0.46 s</b> modeled on M55 Helium MVE @ 400 MHz, <code>4 KiB</code> Flash cache, fixed-work encoding), with <b>6,656 B</b> signatures, <b>48 B</b> verifying keys, a 128-bit classical MU-EUF-CMA target at <code>q ≤ 10⁹</code> signatures per key across <code>U = 10¹⁵</code> keys, and zero ROM lookup tables.</dd>
   </dl>
 </details>
 

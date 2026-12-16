@@ -338,16 +338,16 @@
   <footer class="provenance">
     <strong>Measurement &amp; Calibration Provenance:</strong>
     Measured rows come directly from <code>servil-software-factory/bench-sigs @ 260838c4</code> (dataset <code>2026-12-10-blincs-128</code>, 4 alternating quiet rounds, layout pads 0/512/1024/1536, single-core medians):
-    <strong>BLINCS</strong> (<code>blincs</code> @ <code>5b6e809b</code> / PR <code>#33</code> by John Servil, <code>rev 2026-12-10-r2</code>, <code>blake3-servil-core</code> @ <code>06050b98</code>, resident 512&thinsp;KiB L2 cache, pre-release <code>VerifyCore</code>),
+    <strong>BLINCS</strong> (<code>blincs</code> @ <code>5b6e809b</code>, <code>blake3-servil-core</code> @ <code>06050b98</code>, resident 512&thinsp;KiB L2 cache, pre-output self-verification <code>VerifyCore</code>),
     <strong>Bonsai Regular &amp; Custody</strong> (<code>valargroup/bonsai @ 8b4c6d70</code>, <code>zpq-blake2-160 0.4.0-rc.2</code>),
     <strong>leanSPHINCS Standard</strong> (<code>symbolicsoft/leansphincs-rs 0.1.0 @ 46689453</code> implementing <code>ethereum/lean-sphincs @ 28e21de4</code>, fixed 36&thinsp;B message), and
     <strong>SLH-DSA-SHA2-128s/f</strong> (<code>sphincsplus @ 7ec789a</code>, AVX2 on Ryzen 7 9700X and portable C <code>ref</code> without <code>FEAT_SHA256</code> on Apple M6/M4).
     <br>
     <strong>Calibrated Models (hollow markers):</strong>
-    <code>SLINCS-144[BLAKE3]</code> and <code>SLINCS-160[BLAKE3]</code> scale John Servil&rsquo;s measured <code>BLINCS</code> timings by exact <code>rev 2026-12-10-r2</code> compression-call ratios (<code>663/560</code> and <code>711/560</code> Verify; <code>314,112/240,832</code> and <code>449,831/240,832</code> cached Sign; <code>6,504,447/5,079,039</code> and <code>7,307,263/5,079,039</code> KeyGen).
+    <code>SLINCS-144[BLAKE3f, BLAKE3f, BLAKE3]</code> and <code>SLINCS-160[BLAKE3f, BLAKE3f, BLAKE3]</code> are modeled estimates scaling measured <code>BLINCS</code> timings (which include <code>VerifyCore</code> on Sign) by compression-call ratios (<code>663/560</code> and <code>711/560</code> Verify; <code>314,112/240,832</code> and <code>449,831/240,832</code> pre-C3 cached Sign; <code>6,504,447/5,079,039</code> and <code>7,307,263/5,079,039</code> KeyGen).
     <code>SLINCS-128[SHA-256]</code> scales measured <code>SLH-DSA-SHA2-128s</code>&rsquo;s own per-compression speed on each host (<code>633/2,158</code> Verify; <code>251,599/1,754,033</code> Sign; <code>5,423,105/292,352</code> KeyGen).
     <code>SLINCS-144[Keccak-256]</code>, <code>SLINCS-128[SHAKE256]</code>, and <code>SLH-DSA-SHAKE-128s/f</code> calibrate directly to measured <code>leanSPHINCS Standard</code>&rsquo;s own per-Keccak-<code>f[1600]</code>-permutation speed on each host.
-    <code>SLINCS-128[BLAKE2s, BLAKE2b]</code> and <code>SLINCS-160[BLAKE2s, BLAKE2b]</code> use SLINCS&rsquo;s native two-plugin interface (<code>&Pi;<sub>short</sub> = BLAKE2s</code> for all 12 single-block internal domains, <code>&Pi;<sub>msg</sub> = BLAKE2b</code> for variable-length message hashing) calibrated directly to measured <code>Bonsai Custody</code>&rsquo;s own per-compression speed on each host (<code>BLAKE2b = 1.20&times; BLAKE2s</code> by round ratio <code>12/10</code> on 64-bit CPUs; conservative since Bonsai executes scalar BLAKE2s).
+    <code>SLINCS-128[BLAKE2s, BLAKE2s, BLAKE2b]</code> and <code>SLINCS-160[BLAKE2s, BLAKE2s, BLAKE2b]</code> use SLINCS&rsquo;s three-primitive interface (<code>&Pi;<sub>PRF</sub> = &Pi;<sub>THF</sub> = BLAKE2s</code> for single-block internal domains, <code>&Pi;<sub>msg</sub> = BLAKE2b</code> for variable-length message hashing), calibrated to measured <code>Bonsai Custody</code> per-compression speeds on each host; the model estimates BLAKE2b cost from the <code>12:10</code> round-count ratio.
     <code>leanSPHINCS (Automated)</code> scales measured <code>leanSPHINCS (Standard)</code> to the full <code>2<sup>18</sup></code> top tree (<code>1.00&times;</code> Verify, <code>76,452/76,707</code> Sign, <code>256&times;</code> KeyGen).
     <br>
     <strong>Whole-System Effective Security Notes:</strong>
@@ -404,7 +404,7 @@
         zen5: { verify: 5.40,  sign: 0.68, keygen: 13.7 },
         m4:   { verify: 11.53, sign: 2.00, keygen: 39.7 }
       },
-      basisNote: 'Measured native silicon (John Servil blincs @ 5b6e809b, r2)'
+      basisNote: 'Measured native silicon (blincs @ 5b6e809b)'
     },
     {
       id: 'slincs_144_b3',

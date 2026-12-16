@@ -2,8 +2,9 @@
 
 Single-core benchmark suite, interactive trade-off map, and printable PDF report comparing modern post-quantum signature schemes across **7 desktop, server, and ARM64 hosts** plus **ARM Cortex-M4F / M33 and Cortex-M55 (Helium MVE)** microcontrollers — giving **signature and verifying-key wire size** equal first-class weight alongside speed.
 
-- **Live interactive map:** **[https://devonjonte.github.io/bench-sigs/](https://devonjonte.github.io/bench-sigs/)**
-- **Printable PDF report (with full BLAKE3 provenance appendix):** **[https://devonjonte.github.io/bench-sigs/bench-sigs-report.pdf](https://devonjonte.github.io/bench-sigs/bench-sigs-report.pdf)**
+- **[Live interactive map](https://servil-software-factory.github.io/bench-sigs/)**
+- **Three-way Pareto graphs** (signing time, verification time and signature size): [post-quantum and classical signatures](https://servil-software-factory.github.io/bench-sigs/pareto-3way.html) · [matched-primitive SLINCS and classical baselines](https://servil-software-factory.github.io/bench-sigs/slincs-matched-pareto-3way.html).
+- **[Printable PDF report](https://servil-software-factory.github.io/bench-sigs/bench-sigs-report.pdf)** (with full BLAKE3 provenance appendix)
 - Built on [`servil-software-factory/bench-hashes`](https://github.com/servil-software-factory/bench-hashes)'s `clocks` crate (raw monotonic wall clock, core cycles, instructions, cache misses, clock speed, and quiet-host load gating).
 
 ## Contenders (10 modern schemes)
@@ -25,7 +26,9 @@ Single-core benchmark suite, interactive trade-off map, and printable PDF report
 
 These four are what most signatures on the internet use today. A large quantum computer breaks all of them; they are here to show what the post-quantum schemes cost beside them.
 
-On the page each scheme carries the symbol and colour range of its family: a solid circle for hash-based (violet, greens and teals), an open diamond for lattice-based (reds and oranges), an open square for other post-quantum (gold), and an open triangle for pre-quantum (greys). The first three symbols match [blincs.shieldedlabs.net](https://blincs.shieldedlabs.net/).
+Both three-way graphs include all four classical baselines on Apple M6, Apple M4 and Ryzen 7 9700X. Select **PQ only** to recalculate the frontier without them. No classical timings are available for the Cortex-M views. The M6 large-message view pairs 64 B signing with 1 MiB verification. The matched-primitive explorer keeps its 2026-12-10 measurements alongside its calibrated models. Check the graph data against the raw samples with `python3 tools/test_pareto.py`.
+
+On the dashboard each scheme carries the symbol and colour range of its family: a solid circle for hash-based (violet, greens and teals), an open diamond for lattice-based (reds and oranges), an open square for other post-quantum (gold), and an open triangle for pre-quantum (greys). The first three symbols match [blincs.shieldedlabs.net](https://blincs.shieldedlabs.net/).
 
 | Scheme | Parameterization | Sig | VK | **VK + Sig** | SK / Seed | Assumptions |
 |---|---|---:|---:|---:|---:|---|

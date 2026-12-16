@@ -625,6 +625,14 @@ h3 { font-size: 13px; margin: 0 0 8px; color: var(--ink2); font-weight: 600; }
 .run dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 16px; margin: 8px 0 10px 12px; max-width: 980px; font-size: 12px; }
 .run dt { color: #4b5563; font-weight: 500; }
 .run dd { margin: 0; overflow-wrap: anywhere; }
+.pareto-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.pareto-links a {
+  flex: 1 1 320px; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--accent-border); background: var(--accent-bg);
+  color: var(--ink2); text-decoration: none; font-size: 12px;
+}
+.pareto-links strong { display: block; font-size: 14px; color: var(--accent); }
+.pareto-links a:is(:hover, :focus-visible) strong { text-decoration: underline; }
 
 /* Sticky control bar matching bench-hashes */
 .bar {
@@ -796,6 +804,17 @@ footer.appendix code { font-size: 10.5px; word-break: break-all; }
   weighting <b>signature &amp; verifying-key wire size</b> alongside verification latency, signing latency, key generation, and large-message scaling.
   Toggle groups (<b>pq-hash</b>, <b>pq-other</b>, <b>prequantum</b>) or individual algorithms in the bar below; overshadowed implementations of the same algorithm (<code>ML-DSA-44 (mldsa-native)</code>) and <code>ECDSA P-256</code> start off by default to keep the charts uncluttered.
 </p>
+
+<nav class="pareto-links" aria-label="Three-way Pareto graphs">
+  <a href="./pareto-3way.html">
+    <strong>3-way Pareto: signature comparison →</strong>
+    Compare post-quantum and classical signatures by sign time, verify time and size.
+  </a>
+  <a href="./slincs-matched-pareto-3way.html">
+    <strong>3-way Pareto: matched-primitive SLINCS →</strong>
+    December 10, 2026 · 64 B measurements and models alongside Ed25519, ECDSA and RSA.
+  </a>
+</nav>
 
 <details class="run">
   <summary>About this run — methodology &amp; printable PDF report</summary>

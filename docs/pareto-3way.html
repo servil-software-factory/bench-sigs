@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLINCS — Three-Way Post-Quantum Signature Trade-Offs</title>
+<title>Three-Way Pareto Frontier — Post-Quantum &amp; Classical Signatures</title>
 <style>
   :root {
     --paper: #fafaf7;
@@ -39,6 +39,7 @@
     padding-bottom: 10px;
     border-bottom: 1px solid var(--hair);
   }
+  .title-block a { color: var(--blincs); text-underline-offset: 2px; }
   .title-block h1 {
     margin: 0;
     font-family: var(--serif);
@@ -53,7 +54,7 @@
     color: var(--ink-2);
   }
   .seg-tabs {
-    display: inline-flex; align-items: center; gap: 2px;
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px;
     background: #efede6;
     padding: 2px;
     border-radius: 6px;
@@ -79,7 +80,10 @@
     align-items: start;
     margin-top: 10px;
   }
-  @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1020px) { .main-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .page { padding: 14px; } }
+  .tbl-wrap { overflow-x: auto; }
+  .ref-tbl td:first-child, .ref-tbl td.num { white-space: nowrap; }
 
   svg#pareto-svg {
     display: block; width: 100%; height: auto; overflow: visible;
@@ -96,6 +100,10 @@
   .step-frontier { fill: none; stroke: rgba(24, 24, 27, 0.20); stroke-width: 1.0; stroke-dasharray: 4 3; pointer-events: none; }
   .pt-node { cursor: pointer; transition: opacity 150ms ease; }
   .pt-node:focus { outline: none; }
+  .pt-node:focus-visible circle { stroke: var(--blincs); stroke-dasharray: 2 2; }
+  .leg-item svg { flex-shrink: 0; }
+  /* Keep table controls stationary when hovering a row changes the details. */
+  #inspector { height: 355px; overflow-y: auto; }
   .pt-label { font-family: var(--sans); font-size: 11.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
   .pt-label.is-blincs    { fill: var(--blincs); font-weight: 700; }
   .pt-label.is-frontier  { fill: var(--ink); font-weight: 600; }
@@ -133,16 +141,19 @@
   .class-row .lhs { display: inline-flex; align-items: center; gap: 8px; }
   .class-row .cnt { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
+  .class-row:disabled, .preset-btn:disabled { cursor: not-allowed; opacity: 0.45; }
+  .baseline-note { font-size: 11.5px; color: var(--ink-2); margin: 7px 0; }
   .preset-row {
-    display: flex; gap: 2px; margin-top: 8px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin-top: 8px;
     background: #efede6; padding: 2px; border-radius: 6px;
   }
   .preset-btn {
-    flex: 1; padding: 4px 6px; border-radius: 4px;
+    grid-column: span 2; padding: 5px 3px; border-radius: 4px;
     border: none; background: transparent;
     font-family: var(--sans); font-size: 11.5px; color: var(--ink-2);
     cursor: pointer; text-align: center;
   }
+  .preset-btn:nth-child(n+4) { grid-column: span 3; }
   .preset-btn:hover { color: var(--ink); }
   .preset-btn.active { background: #ffffff; color: var(--blincs); font-weight: 600; box-shadow: 0 1px 2px rgba(24,24,27,0.07); }
 
@@ -181,9 +192,9 @@
   }
   .metric-cell .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
   .metric-cell .v { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
-  .dom-list { margin: 6px 0 0; padding-left: 14px; font-size: 11.5px; color: var(--ink-2); }
-  .dom-list li { margin: 2px 0; }
-  .dom-list strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dom-list { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .dom-list th { text-align: left; color: var(--ink-2); }
+  .dom-list td, .dom-list thead th:not(:first-child) { text-align: right; }
   .dom-summary { font-size: 11.5px; color: var(--ink-2); margin: 4px 0 0; line-height: 1.5; }
   .dom-summary strong { color: var(--ink); }
   .prov-note { font-size: 10.5px; color: var(--ink-3); margin-top: 8px; }
@@ -197,7 +208,7 @@
   }
 
   .ref-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); }
-  .ref-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .ref-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .ref-head h2 { margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 400; }
   .ref-head span { font-size: 11.5px; color: var(--ink-3); }
   table.ref-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
@@ -222,11 +233,13 @@
 <main class="page">
   <header class="topbar">
     <div class="title-block">
-      <div style="font-size:12px;margin-bottom:6px"><a href="./index.html" style="color:#1e40af;text-decoration:none;font-weight:600">&larr; Back to full 7-host bench-sigs dashboard</a> &middot; <a href="./bench-sigs-report.pdf" style="color:#52525b;text-decoration:none">Printable PDF report</a></div>
-      <h1>Three-Way Post-Quantum Signature Trade-Offs</h1>
-      <p class="subtitle">
-        Three linked orthographic planes unfolded around one shared ideal corner &mdash; closer to the center is faster to sign, faster to verify, and smaller.
-      </p>
+      <nav style="font-size:12px;margin-bottom:6px">
+        <a href="./index.html">&larr; bench-sigs dashboard</a> &middot;
+        <a href="./slincs-matched-pareto-3way.html">Matched-primitive SLINCS</a> &middot;
+        <a href="./bench-sigs-report.pdf">Printable PDF report</a>
+      </nav>
+      <h1>Three-Way Pareto Frontier: Post-Quantum &amp; Classical Signatures</h1>
+      <p class="subtitle">Closer to the center means faster signing, faster verification and smaller signatures. Choose <strong>PQ only</strong> to exclude classical baselines.</p>
     </div>
     <div class="seg-tabs" id="platform-bar" role="group" aria-label="Hardware platform and message size"></div>
   </header>
@@ -249,14 +262,13 @@
         <g id="layer-monge"></g>
         <g id="layer-axes"></g>
         <g id="layer-domlinks"></g>
-        <g id="layer-points"></g>
+        <g id="layer-points" pointer-events="none"></g>
         <g id="layer-labels"></g>
+        <g id="layer-targets"></g>
       </svg>
     </div>
 
     <aside class="rail" aria-label="Contender classes and dominance inspector">
-      <div class="rail-block" id="inspector"></div>
-
       <div class="rail-block">
         <div class="rail-label">Contender classes</div>
         <div class="class-list" role="group" aria-label="Toggle contender classes">
@@ -272,24 +284,32 @@
             <span class="lhs"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0.8 9.2,5 5,9.2 0.8,5" fill="#18181b"/></svg> Lattice-based</span>
             <span class="cnt">2</span>
           </button>
+          <button type="button" class="class-row" data-class="prequantum" aria-pressed="true">
+            <span class="lhs"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0.6 9.6,9 0.4,9" fill="#475569"/></svg> Classical (pre-quantum)</span>
+            <span class="cnt">4</span>
+          </button>
         </div>
+        <p class="baseline-note" id="baseline-note"></p>
         <div class="preset-row" role="group" aria-label="Quick comparison presets">
-          <button type="button" class="preset-btn active" data-preset="all">All 8</button>
-          <button type="button" class="preset-btn" data-preset="nonlattice">Non-lattice</button>
-          <button type="button" class="preset-btn" data-preset="hashonly">Hash-only</button>
+          <button type="button" class="preset-btn active" data-preset="all">All</button>
+          <button type="button" class="preset-btn" data-preset="pq">PQ only</button>
+          <button type="button" class="preset-btn" data-preset="classical">Classical only</button>
+          <button type="button" class="preset-btn" data-preset="nonlattice">Non-lattice PQ</button>
+          <button type="button" class="preset-btn" data-preset="hashonly">Hash only</button>
         </div>
         <div class="opts-row">
-          <label class="opt-chk" title="Zoom axes to active contenders instead of keeping fixed full-set extents"><input type="checkbox" id="chk-fit"> Fit active</label>
+          <label class="opt-chk" title="Zoom axes to active contenders instead of keeping fixed full-set extents"><input type="checkbox" id="chk-fit" checked> Fit active</label>
           <label class="opt-chk" title="Show 2D pairwise Pareto step envelopes in each plane"><input type="checkbox" id="chk-steps" checked> 2D steps</label>
           <label class="opt-chk" title="Show Monge fold loop tracing the active scheme across all 3 planes"><input type="checkbox" id="chk-threads" checked> Fold loop</label>
         </div>
       </div>
 
+      <div class="rail-block" id="inspector"></div>
       <div class="rail-block legend-compact">
         <span class="leg-item"><svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="#1e40af"/></svg> <strong>BLINCS</strong> &middot; filled = 3-way Pareto-optimal</span>
-        <span class="leg-item"><svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.1" fill="#ffffff" stroke="#71717a" stroke-width="1.6"/></svg> Hollow = strictly dominated on all 3 axes</span>
+        <span class="leg-item"><svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.1" fill="#ffffff" stroke="#71717a" stroke-width="1.6"/></svg> Hollow = another scheme is no worse on all three axes and better on at least one.</span>
         <span class="leg-item"><svg width="16" height="8" viewBox="0 0 16 8"><line x1="1" y1="4" x2="15" y2="4" stroke="#1e40af" stroke-width="1.3" stroke-dasharray="3.5 2.5"/></svg> Monge fold (one scheme across 3 planes)</span>
-        <div class="kbd-hint">Hover to trace &middot; Click to pin &middot; Keys 1&ndash;3, &larr;/&rarr;, F, Esc</div>
+        <div class="kbd-hint">Hover to trace &middot; Click to pin &middot; Keys 1&ndash;4, &larr;/&rarr;, F, Esc</div>
       </div>
     </aside>
   </section>
@@ -299,7 +319,8 @@
       <h2 id="table-title">Exact Numbers &amp; 3-Way Dominance &mdash; Apple M6 (64 B)</h2>
       <span>Checkboxes toggle individual schemes &middot; Click any row to pin in all three planes</span>
     </div>
-    <table class="ref-tbl" aria-label="Post-quantum signature comparison table">
+    <div class="tbl-wrap">
+    <table class="ref-tbl" aria-label="Post-quantum and classical signature comparison">
       <thead>
         <tr>
           <th>Scheme</th>
@@ -313,6 +334,11 @@
       </thead>
       <tbody id="ref-tbody"></tbody>
     </table>
+    </div>
+    <p class="footnote">
+      <strong>Classical baselines:</strong> Ed25519, ECDSA P-256 and RSA-2048 use <code>pyca/verified-garbage</code>;
+      ECDSA secp256k1 uses <code>libsecp256k1</code> with SHA-256 inside the timing. <a href="./metrics.json">Measured medians</a>.
+    </p>
     <p class="footnote">
       Native silicon measurements from <code>servil-software-factory/bench-sigs</code> (dataset <code>2026-12-11-blincs-128-0180</code>, 4 alternating quiet rounds, layout pads 0/512/1024/1536): <strong>BLINCS</strong> (<code>SLINCS-128[BLAKE3]</code>, <code>rev 2026-12-10-r2</code>, <code>6,656 B</code> sig, <code>48 B</code> pk, zero grinding, <code>q &le; 2&sup3;&sup0;</code>), <strong>Bonsai</strong> (<code>valargroup/bonsai</code> <code>0.4.0-rc.2</code> Regular, <code>7,812 B</code> sig, <code>40 B</code> pk, <code>q &le; 2&sup2;&sup1;</code>), and <strong>leanSPHINCS</strong> (<code>symbolicsoft/leansphincs-rs</code> <code>0.1.0</code> implementing <code>ethereum/lean-sphincs</code>, <code>5,646 B</code> sig, <code>36 B</code> pk, single-core <code>Profile::Standard</code> <code>q &le; 340,000</code>). Cortex-M55 (400 MHz Helium) and Cortex-M33 (100 MHz) show calibrated cycle estimates and <code>pqm4</code> STM32F407 hardware measurements scaled to 100 MHz. Public key size is listed for reference and is not one of the three plotted Pareto axes.
     </p>
@@ -330,7 +356,7 @@ const PLATFORMS = [
   },
   {
     "id": "m6_1m",
-    "label": "Apple M6 \u00b7 1 MiB",
+    "label": "Apple M6 \u00b7 Sign 64 B / Verify 1 MiB",
     "signLabel": "Sign time (64 B)",
     "verifyLabel": "Verify time (1 MiB)",
     "note": "Apple M6: Verify 1 MiB payload vs. Sign 64 B (single-core native medians)"
@@ -701,6 +727,130 @@ const SCHEMES = [
         "approx": true
       }
     }
+  },
+  {
+    "id": "ed25519_vg",
+    "name": "Ed25519",
+    "short": "Ed25519",
+    "cls": "prequantum",
+    "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+    "sig": 64,
+    "pk": 32,
+    "m": {
+      "m6_64": {
+        "sign": 3.438,
+        "verify": 15.889,
+        "approx": false
+      },
+      "m6_1m": {
+        "sign": 3.438,
+        "verify": 441.888,
+        "approx": false
+      },
+      "zen5_64": {
+        "sign": 2.577,
+        "verify": 11.543,
+        "approx": false
+      },
+      "m4_64": {
+        "sign": 3.822,
+        "verify": 18.765,
+        "approx": false
+      }
+    }
+  },
+  {
+    "id": "ecdsa_p256_vg",
+    "name": "ECDSA P-256",
+    "short": "P-256",
+    "cls": "prequantum",
+    "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+    "sig": 64,
+    "pk": 65,
+    "m": {
+      "m6_64": {
+        "sign": 5.178,
+        "verify": 17.453,
+        "approx": false
+      },
+      "m6_1m": {
+        "sign": 5.178,
+        "verify": 301.653,
+        "approx": false
+      },
+      "zen5_64": {
+        "sign": 5.645,
+        "verify": 18.577,
+        "approx": false
+      },
+      "m4_64": {
+        "sign": 6.083,
+        "verify": 19.551,
+        "approx": false
+      }
+    }
+  },
+  {
+    "id": "ecdsa_secp256k1",
+    "name": "ECDSA secp256k1",
+    "short": "secp256k1",
+    "cls": "prequantum",
+    "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+    "sig": 64,
+    "pk": 33,
+    "m": {
+      "m6_64": {
+        "sign": 20.416,
+        "verify": 12.243,
+        "approx": false
+      },
+      "m6_1m": {
+        "sign": 20.416,
+        "verify": 296.632,
+        "approx": false
+      },
+      "zen5_64": {
+        "sign": 23.594,
+        "verify": 19.257,
+        "approx": false
+      },
+      "m4_64": {
+        "sign": 23.057,
+        "verify": 13.656,
+        "approx": false
+      }
+    }
+  },
+  {
+    "id": "rsa2048_vg",
+    "name": "RSA-2048",
+    "short": "RSA-2048",
+    "cls": "prequantum",
+    "assumption": "Integer factoring (~112-bit classical)",
+    "sig": 256,
+    "pk": 270,
+    "m": {
+      "m6_64": {
+        "sign": 235.817,
+        "verify": 6.585,
+        "approx": false
+      },
+      "m6_1m": {
+        "sign": 235.817,
+        "verify": 291.058,
+        "approx": false
+      },
+      "zen5_64": {
+        "sign": 138.124,
+        "verify": 5.002,
+        "approx": false
+      },
+      "m4_64": {
+        "sign": 271.294,
+        "verify": 7.521,
+        "approx": false
+      }
+    }
   }
 ];
 
@@ -708,11 +858,18 @@ const G = { OX: 300, OY: 338, Q1_R: 904, Q1_T: 24, SIZE_ARM: 202 };
 G.Q2_L = G.OX - G.SIZE_ARM; // 98
 G.Q4_B = G.OY + G.SIZE_ARM; // 540 (58px below for Sign ticks, axis title, and fold caption!)
 
+const PRESETS = {
+  all: ['hash', 'symmetric', 'lattice', 'prequantum'],
+  pq: ['hash', 'symmetric', 'lattice'],
+  classical: ['prequantum'],
+  nonlattice: ['hash', 'symmetric'],
+  hashonly: ['hash']
+};
 const state = {
   platform: 'm6_64',
-  classes: { hash: true, symmetric: true, lattice: true },
+  classes: Object.fromEntries(PRESETS.all.map(cls => [cls, true])),
   enabled: Object.fromEntries(SCHEMES.map(s => [s.id, true])),
-  fitActive: false,
+  fitActive: true,
   showSteps: true,
   showThreads: true,
   hovered: null,
@@ -745,13 +902,16 @@ function fmtTickTime(us) {
 }
 function fmtTickBytes(b) { return b < 1024 ? `${b} B` : `${b / 1024} KiB`; }
 function fmtRatio(a, b) {
+  if (a === b) return 'tie';
   const r = b / a;
   if (r >= 10) return `${Math.round(r)}×`;
   if (r >= 1.95) return `${r.toFixed(1)}×`;
   return `${Math.round((1 - a / b) * 100)}%`;
 }
 
-function activeSchemes() { return SCHEMES.filter(s => state.classes[s.cls] && state.enabled[s.id]); }
+// A missing measurement is not a zero or an estimate. Filter before scaling, ranking or drawing.
+function availableSchemes() { return SCHEMES.filter(s => s.m[state.platform]); }
+function activeSchemes() { return availableSchemes().filter(s => state.classes[s.cls] && state.enabled[s.id]); }
 function vals(s) { const p = s.m[state.platform]; return { sign: p.sign, verify: p.verify, sig: s.sig, approx: p.approx }; }
 function dominates3(a, b) {
   const va = vals(a), vb = vals(b);
@@ -768,7 +928,7 @@ function analyzePareto(active) {
   return { domBy, doms, isFront, frontier: active.filter(s => isFront[s.id]) };
 }
 function computeDomains(pool) {
-  const src = pool.length ? pool : SCHEMES;
+  const src = pool.length ? pool : availableSchemes();
   const pad = (arr, loF, hiF) => {
     let lo = Math.min(...arr), hi = Math.max(...arr);
     if (lo === hi) { lo *= 0.5; hi *= 2.0; }
@@ -801,6 +961,9 @@ function drawMark(parent, cls, cx, cy, r, fill, stroke, sw) {
   } else if (cls === 'symmetric') {
     const h = r * 0.92;
     parent.appendChild(el('path', { d: `M ${-h} ${-h} H ${h} V ${h} H ${-h} Z`, transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})`, fill, stroke, 'stroke-width': sw }));
+  } else if (cls === 'prequantum') {
+    const d = r * 1.25;
+    parent.appendChild(el('polygon', { points: `${cx},${cy-d} ${cx+d},${cy+d*0.8} ${cx-d},${cy+d*0.8}`, fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }));
   } else {
     const d = r * 1.18;
     parent.appendChild(el('path', { d: `M 0 ${-d} L ${d} 0 L 0 ${d} L ${-d} 0 Z`, transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})`, fill, stroke, 'stroke-width': sw }));
@@ -816,6 +979,9 @@ function placeHeroLabels(items, coords, isFront) {
   // Hand-tuned preferred offsets keeping labels completely off horizontal/vertical projection threads!
   const prefs = {
     blincs:      [[14, -10, 'start'], [14, 14, 'start']],
+    ed25519_vg:  [[-10, 22, 'start'], [-10, -16, 'start']],
+    ecdsa_p256_vg: [[12, -14, 'start'], [12, 14, 'start']],
+    ecdsa_secp256k1: [[8, -16, 'start'], [-8, -16, 'end']],
     mldsa:       [[12, -13, 'start'], [12, 14, 'start']],
     fndsa:       [[12, 13, 'start'], [12, -11, 'start']],
     bonsai:      [[12, -7, 'start'], [-12, -7, 'end']],
@@ -825,6 +991,9 @@ function placeHeroLabels(items, coords, isFront) {
     faest:       [[12, 4, 'start'], [-12, 4, 'end']]
   };
   const fallback = [[12, -8, 'start'], [12, 14, 'start'], [12, 4, 'start'], [-12, -8, 'end'], [-12, 14, 'end'], [-12, 4, 'end']];
+  for (const dy of [-17, 23, -30, 36, -45, 51]) {
+    fallback.push([0, dy, 'middle'], [-10, dy, 'start'], [10, dy, 'end']);
+  }
   const boxes = items.map(s => ({ x1: coords[s.id].x1 - 9, y1: coords[s.id].y1 - 9, x2: coords[s.id].x1 + 9, y2: coords[s.id].y1 + 9 }));
   boxes.push({ x1: G.Q1_R - 115, y1: G.Q1_T, x2: G.Q1_R, y2: G.Q1_T + 26 });
   const placed = {};
@@ -850,12 +1019,22 @@ function placeHeroLabels(items, coords, isFront) {
   return placed;
 }
 
-function render() {
+// A hover/focus redraw must not replace the control that will receive the click or keyup.
+function hover(id) {
+  if (state.hovered === id) return;
+  state.hovered = id;
+  render(true);
+}
+function pin(id) {
+  state.pinned = state.pinned === id ? null : id;
+  render(true);
+}
+function render(focusOnly = false) {
   const active = activeSchemes();
   const focusId = state.hovered || state.pinned;
   const focusScheme = active.find(s => s.id === focusId) || null;
   const { domBy, doms, isFront, frontier } = analyzePareto(active);
-  const dom = computeDomains(state.fitActive ? active : SCHEMES);
+  const dom = computeDomains(state.fitActive ? active : availableSchemes());
   const sc = makeScales(dom);
   const plat = PLATFORMS.find(p => p.id === state.platform);
 
@@ -876,6 +1055,9 @@ function render() {
     L[k].innerHTML = '';
   }
 
+  const targets = document.getElementById('layer-targets');
+  if (!focusOnly) targets.replaceChildren();
+
   // 1. Clean archival paper planes (bright white Hero, whisper-soft wings)
   L.planes.appendChild(el('rect', { x: G.OX, y: G.Q1_T, width: G.Q1_R - G.OX, height: G.OY - G.Q1_T, fill: 'var(--plane-hero)', stroke: '#e8e6de', 'stroke-width': 0.75 }));
   L.planes.appendChild(el('rect', { x: G.Q2_L, y: G.Q1_T, width: G.SIZE_ARM, height: G.OY - G.Q1_T, fill: 'var(--plane-wing)', stroke: '#e8e6de', 'stroke-width': 0.75 }));
@@ -891,7 +1073,7 @@ function render() {
   const allTime = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000];
   const sTicks = niceTicks(dom.sign, decTime, allTime);
   const vTicks = niceTicks(dom.verify, decTime, allTime);
-  const zTicks = niceTicks(dom.sig, [1024, 4096, 16384], [1024, 2048, 4096, 8192, 16384]);
+  const zTicks = niceTicks(dom.sig, [64, 256, 1024, 4096, 16384], [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]);
 
   for (const t of sTicks) {
     const x = sc.xSign(t);
@@ -909,7 +1091,7 @@ function render() {
     const x2 = sc.xSize(t), y4 = sc.ySize(t), r = sc.rSize(t);
     L.grid.appendChild(el('line', { x1: x2, y1: G.Q1_T, x2: x2, y2: G.OY, class: 'grid-line' }));
     L.grid.appendChild(el('line', { x1: G.OX, y1: y4, x2: G.Q1_R, y2: y4, class: 'grid-line' }));
-    if (r > 40 && r < G.SIZE_ARM - 4) {
+    if (r > 18 && r < G.SIZE_ARM - 4) {
       // Exact same delicate stroke weight as straight gridlines!
       L.grid.appendChild(el('path', {
         d: `M ${x2.toFixed(1)} ${G.OY} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 ${G.OX} ${y4.toFixed(1)}`,
@@ -925,7 +1107,7 @@ function render() {
   }
 
   // Concise 1-line fold explainer well inside the SVG viewBox
-  L.axes.appendChild(el('text', { x: G.Q2_L, y: G.Q4_B + 18, 'text-anchor': 'start', class: 'fold-caption' }, 'Arcs fold signature size 90° around origin.'));
+  L.axes.appendChild(el('text', { x: G.Q2_L, y: G.Q4_B + 18, 'text-anchor': 'start', class: 'fold-caption' }, 'Arcs link equal signature sizes.'));
 
   // 3. Restrained central unfolded spine + Tufte range frames (data stays darkest!)
   L.axes.appendChild(el('line', { x1: G.Q2_L, y1: G.OY, x2: G.Q1_R, y2: G.OY, class: 'spine-axis' }));
@@ -945,10 +1127,10 @@ function render() {
   L.axes.appendChild(el('text', { x: 32, y: verMid, 'text-anchor': 'middle', class: 'axis-title', transform: `rotate(-90 32 ${verMid})` }, plat.verifyLabel));
   L.axes.appendChild(el('text', { x: (G.Q2_L + G.OX) / 2, y: G.Q1_T - 7, 'text-anchor': 'middle', class: 'axis-title' }, '← Signature size'));
 
-  // Ideal Origin Hub at (OX, OY) with breathing room in open Q3 corner
+  // The smallest signature-size tick now occupies the inner arc.
   L.axes.appendChild(el('circle', { cx: G.OX, cy: G.OY, r: 4.8, fill: '#ffffff', stroke: 'var(--blincs)', 'stroke-width': 1.6 }));
   L.axes.appendChild(el('circle', { cx: G.OX, cy: G.OY, r: 2.0, fill: 'var(--blincs)' }));
-  L.axes.appendChild(el('text', { x: G.OX - 16, y: G.OY + 17, 'text-anchor': 'end', class: 'origin-tag halo-paper' }, 'ideal ↗'));
+  L.axes.appendChild(el('text', { x: G.OX + 9, y: G.OY - 7, class: 'origin-tag halo-hero' }, '↙ ideal'));
 
   // 4. Dominated orthant washes when a scheme is hovered/pinned
   if (focusScheme) {
@@ -962,23 +1144,23 @@ function render() {
   }
 
   // 5. Optional 2D pairwise Pareto step envelopes
-  if (state.showSteps && active.length >= 2) {
+  if (state.showSteps && active.length) {
     const f1 = pareto2D(active, s => vals(s).sign, s => vals(s).verify);
-    if (f1.length >= 2) {
+    if (f1.length) {
       let d = `M ${coords[f1[0].id].x1.toFixed(1)} ${G.Q1_T} L ${coords[f1[0].id].x1.toFixed(1)} ${coords[f1[0].id].y1.toFixed(1)}`;
       for (let i = 1; i < f1.length; i++) d += ` L ${coords[f1[i].id].x1.toFixed(1)} ${coords[f1[i-1].id].y1.toFixed(1)} L ${coords[f1[i].id].x1.toFixed(1)} ${coords[f1[i].id].y1.toFixed(1)}`;
       d += ` L ${G.Q1_R} ${coords[f1[f1.length-1].id].y1.toFixed(1)}`;
       L.steps.appendChild(el('path', { d, class: 'step-frontier' }));
     }
     const f2 = pareto2D(active, s => vals(s).sig, s => vals(s).verify);
-    if (f2.length >= 2) {
+    if (f2.length) {
       let d = `M ${coords[f2[0].id].x2.toFixed(1)} ${G.Q1_T} L ${coords[f2[0].id].x2.toFixed(1)} ${coords[f2[0].id].y2.toFixed(1)}`;
       for (let i = 1; i < f2.length; i++) d += ` L ${coords[f2[i].id].x2.toFixed(1)} ${coords[f2[i-1].id].y2.toFixed(1)} L ${coords[f2[i].id].x2.toFixed(1)} ${coords[f2[i].id].y2.toFixed(1)}`;
       d += ` L ${G.Q2_L} ${coords[f2[f2.length-1].id].y2.toFixed(1)}`;
       L.steps.appendChild(el('path', { d, class: 'step-frontier' }));
     }
     const f4 = pareto2D(active, s => vals(s).sign, s => vals(s).sig);
-    if (f4.length >= 2) {
+    if (f4.length) {
       let d = `M ${coords[f4[0].id].x4.toFixed(1)} ${G.Q4_B} L ${coords[f4[0].id].x4.toFixed(1)} ${coords[f4[0].id].y4.toFixed(1)}`;
       for (let i = 1; i < f4.length; i++) d += ` L ${coords[f4[i].id].x4.toFixed(1)} ${coords[f4[i-1].id].y4.toFixed(1)} L ${coords[f4[i].id].x4.toFixed(1)} ${coords[f4[i].id].y4.toFixed(1)}`;
       d += ` L ${G.Q1_R} ${coords[f4[f4.length-1].id].y4.toFixed(1)}`;
@@ -1042,19 +1224,16 @@ function render() {
     const isBlincs = s.id === 'blincs';
     const isFocus = focusScheme && focusScheme.id === s.id;
     const isRel = !focusScheme || related.has(s.id);
-    const op = isRel ? 1 : 0.62;
+    const op = isRel ? 1 : 0.8;
 
-    const fill = front ? (isBlincs ? '#1e40af' : '#18181b') : '#ffffff';
-    const stroke = isBlincs ? '#1e40af' : (front ? '#18181b' : '#71717a');
+    const ink = isBlincs ? '#1e40af' : s.cls === 'prequantum' ? '#475569' : '#18181b';
+    const fill = front ? ink : '#ffffff';
+    const stroke = isBlincs || front ? ink : '#71717a';
     const sw = front ? 1.4 : 1.75;
     const rHero = (front ? 5.5 : 4.4) + (isFocus ? 1.3 : 0);
     const rSide = (front ? 4.5 : 3.6) + (isFocus ? 1.1 : 0);
 
-    const g = el('g', {
-      class: 'pt-node', 'data-scheme': s.id, tabindex: '0', role: 'button',
-      'aria-label': `${s.name}: Sign ${fmtTime(vals(s).sign, vals(s).approx)}, Verify ${fmtTime(vals(s).verify, vals(s).approx)}, Sig ${fmtBytes(s.sig)}, ${front ? '3-way Pareto-optimal' : 'dominated'}`,
-      opacity: op
-    });
+    const g = el('g', { opacity: op });
     if (isFocus) {
       for (const [px, py, rr] of [[c.x1, c.y1, rHero + 4.5], [c.x2, c.y2, rSide + 4], [c.x4, c.y4, rSide + 4]]) {
         g.appendChild(el('circle', { cx: px, cy: py, r: rr, fill: isBlincs ? 'rgba(30,64,175,0.14)' : 'rgba(24,24,27,0.10)' }));
@@ -1067,20 +1246,31 @@ function render() {
     drawMark(g, s.cls, c.x1, c.y1, rHero, fill, stroke, sw);
     drawMark(g, s.cls, c.x2, c.y2, rSide, fill, stroke, sw);
     drawMark(g, s.cls, c.x4, c.y4, rSide, fill, stroke, sw);
-    for (const [px, py] of [[c.x1, c.y1], [c.x2, c.y2], [c.x4, c.y4]]) {
-      g.appendChild(el('circle', { cx: px, cy: py, r: 12, fill: 'transparent' }));
-    }
-    g.addEventListener('mouseenter', () => { state.hovered = s.id; render(); });
-    g.addEventListener('mouseleave', () => { state.hovered = null; render(); });
-    g.addEventListener('focus', () => { state.hovered = s.id; render(); });
-    g.addEventListener('blur', () => { state.hovered = null; render(); });
-    g.addEventListener('click', () => { state.pinned = state.pinned === s.id ? null : s.id; render(); });
-    g.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.pinned = state.pinned === s.id ? null : s.id; render(); }
-    });
     L.points.appendChild(g);
+    if (!focusOnly) {
+      const v = vals(s);
+      const hit = el('g', {
+        class: 'pt-node', 'data-scheme': s.id, tabindex: '0', role: 'button',
+        'aria-label': `${s.name}: Sign ${fmtTime(v.sign, v.approx)}, Verify ${fmtTime(v.verify, v.approx)}, Sig ${fmtBytes(s.sig)}, ${front ? '3-way Pareto-optimal' : 'dominated'}`
+      });
+      for (const [px, py] of [[c.x1, c.y1], [c.x2, c.y2], [c.x4, c.y4]]) {
+        hit.appendChild(el('circle', { cx: px, cy: py, r: 10, fill: 'transparent' }));
+      }
+      hit.addEventListener('mouseenter', () => hover(s.id));
+      hit.addEventListener('mouseleave', () => hover(null));
+      hit.addEventListener('focus', () => hover(s.id));
+      hit.addEventListener('blur', () => hover(null));
+      hit.addEventListener('click', () => pin(s.id));
+      hit.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(s.id); }
+      });
+      targets.appendChild(hit);
+    }
 
     const lb = heroLbls[s.id];
+    if (Math.abs(lb.ty - c.y1) > 24) {
+      L.labels.appendChild(el('line', { x1: c.x1, y1: c.y1, x2: lb.tx, y2: lb.ty - 4, stroke: '#a1a1aa', 'stroke-width': 0.8 }));
+    }
     const clsLbl = isBlincs ? 'pt-label is-blincs halo-hero' : (front ? 'pt-label is-frontier halo-hero' : 'pt-label is-dominated halo-hero');
     // Use fill-opacity (NOT opacity) so the opaque white halo ALWAYS knocks out dashed tracking lines underneath!
     L.labels.appendChild(el('text', { x: lb.tx, y: lb.ty, 'text-anchor': lb.anc, class: clsLbl, 'fill-opacity': op }, s.short));
@@ -1104,35 +1294,41 @@ function render() {
   }
 
   renderInspector(active, frontier, focusScheme, doms, domBy, isFront, plat);
-  renderTable(active, doms, domBy, isFront, plat, focusId);
-  syncControls();
+  for (const hit of targets.children) hit.setAttribute('aria-pressed', String(hit.dataset.scheme === state.pinned));
+  if (focusOnly) {
+    document.querySelectorAll('[data-row]').forEach(tr => tr.classList.toggle('is-active', tr.dataset.row === focusId));
+  } else {
+    renderTable(active, doms, domBy, isFront, plat, focusId);
+    syncControls();
+  }
 }
 
 function renderInspector(active, frontier, focusScheme, doms, domBy, isFront, plat) {
   const box = document.getElementById('inspector');
+  box.scrollTop = 0;
   if (focusScheme) {
     const v = vals(focusScheme);
     const front = isFront[focusScheme.id];
     const wins = doms[focusScheme.id], bosses = domBy[focusScheme.id];
     const badgeCls = front ? (focusScheme.id === 'blincs' ? 'badge badge-front' : 'badge badge-front-ink') : 'badge badge-dom';
     const badgeTxt = front ? '3-way optimal' : `Dominated (${bosses.length})`;
-    let domHtml = '';
+    let domHtml = bosses.length
+      ? `<div class="dom-summary">Dominated by <strong>${bosses.map(b => b.name).join(', ')}</strong>.</div>`
+      : '';
     if (wins.length) {
       const items = wins.map(w => {
         const vw = vals(w);
-        return `<li><strong>${w.short}</strong>: <strong>${fmtRatio(v.sign, vw.sign)}</strong> sign &middot; <strong>${fmtRatio(v.verify, vw.verify)}</strong> verify &middot; <strong>${fmtRatio(v.sig, vw.sig)}</strong>&nbsp;smaller</li>`;
+        return `<tr><th scope="row">${w.short}</th><td>${fmtRatio(v.sign, vw.sign)}</td><td>${fmtRatio(v.verify, vw.verify)}</td><td>${fmtRatio(v.sig, vw.sig)}</td></tr>`;
       }).join('');
-      domHtml += `<div class="dom-summary">Strictly dominates on all 3 axes:</div><ul class="dom-list">${items}</ul>`;
+      domHtml += `<table class="dom-list" aria-label="Time and size savings over dominated schemes">
+        <thead><tr><th>Dominates</th><th>Sign</th><th>Verify</th><th>Size</th></tr></thead><tbody>${items}</tbody></table>`;
     } else if (front) {
-      domHtml += `<div class="dom-summary">Undominated in the active set &mdash; no active contender beats it across all three axes.</div>`;
-    }
-    if (bosses.length) {
-      domHtml += `<div class="dom-summary">Dominated on all 3 axes by <strong>${bosses.map(b => b.name).join(', ')}</strong>.</div>`;
+      domHtml = '<div class="dom-summary">No other active scheme dominates this one.</div>';
     }
     box.innerHTML = `
       <div class="rail-label">${state.pinned === focusScheme.id ? 'Pinned contender (click to clear)' : 'Selected contender'}</div>
       <h3><span>${focusScheme.name}</span><span class="${badgeCls}">${badgeTxt}</span></h3>
-      <div style="font-size:11.5px;color:var(--ink-2)">${focusScheme.assumption} &middot; ${focusScheme.budget}</div>
+      <div style="font-size:11.5px;color:var(--ink-2)">${focusScheme.assumption} &middot; ${focusScheme.budget ?? 'Pre-quantum baseline'}</div>
       <div class="metric-grid">
         <div class="metric-cell"><div class="k">Sign</div><div class="v">${fmtTime(v.sign, v.approx)}</div></div>
         <div class="metric-cell"><div class="k">Verify</div><div class="v">${fmtTime(v.verify, v.approx)}</div></div>
@@ -1147,9 +1343,9 @@ function renderInspector(active, frontier, focusScheme, doms, domBy, isFront, pl
   const chips = frontier.map(s => `<button type="button" class="scheme-chip${s.id === 'blincs' ? ' blincs' : ''}" data-chip="${s.id}">${s.short}</button>`).join('');
   let note = '';
   if (!active.length) {
-    note = 'No contender classes active. Enable at least one class below.';
+    note = 'No active schemes for this platform. Select All to reset.';
   } else {
-    note = `${frontier.length} of ${active.length} active schemes sit on the 3-way Pareto frontier (${active.length - frontier.length} strictly dominated). Click any scheme or toggle classes below to trace dominance across all three planes.`;
+    note = `${frontier.length} of ${active.length} active schemes sit on the 3-way Pareto frontier (${active.length - frontier.length} dominated). Click a scheme to trace it across all three planes.`;
   }
 
   box.innerHTML = `
@@ -1161,9 +1357,7 @@ function renderInspector(active, frontier, focusScheme, doms, domBy, isFront, pl
   `;
   box.querySelectorAll('[data-chip]').forEach(btn => {
     const id = btn.getAttribute('data-chip');
-    btn.addEventListener('mouseenter', () => { state.hovered = id; render(); });
-    btn.addEventListener('mouseleave', () => { state.hovered = null; render(); });
-    btn.addEventListener('click', () => { state.pinned = state.pinned === id ? null : id; render(); });
+    btn.addEventListener('click', () => pin(id));
   });
 }
 
@@ -1174,7 +1368,7 @@ function renderTable(active, doms, domBy, isFront, plat, focusId) {
   const bestSign = active.length ? Math.min(...active.map(s => vals(s).sign)) : -1;
   const bestVer  = active.length ? Math.min(...active.map(s => vals(s).verify)) : -1;
   const bestSig  = active.length ? Math.min(...active.map(s => s.sig)) : -1;
-  const ordered = [...SCHEMES].sort((a, b) => {
+  const ordered = availableSchemes().sort((a, b) => {
     const aa = activeIds.has(a.id) ? 1 : 0, bb = activeIds.has(b.id) ? 1 : 0;
     if (aa !== bb) return bb - aa;
     const fa = isFront[a.id] ? 1 : 0, fb = isFront[b.id] ? 1 : 0;
@@ -1204,8 +1398,8 @@ function renderTable(active, doms, domBy, isFront, plat, focusId) {
     return `<tr class="${rowCls}" data-row="${s.id}">
       <td><input type="checkbox" class="row-check" data-toggle="${s.id}" ${checked} aria-label="Toggle ${s.name}">${s.name}</td>
       <td style="color:var(--ink-2)">${s.assumption}</td>
-      <td class="num ${cSign}">${fmtTime(v.sign, v.approx)}</td>
-      <td class="num ${cVer}">${fmtTime(v.verify, v.approx)}</td>
+      <td class="num ${cSign}" title="${v.approx ? '≈' : ''}${v.sign} µs">${fmtTime(v.sign, v.approx)}</td>
+      <td class="num ${cVer}" title="${v.approx ? '≈' : ''}${v.verify} µs">${fmtTime(v.verify, v.approx)}</td>
       <td class="num ${cSig}">${fmtBytes(s.sig)}</td>
       <td class="num" style="color:var(--ink-2)">${fmtBytes(s.pk)}</td>
       <td>${statusHtml}</td>
@@ -1213,14 +1407,18 @@ function renderTable(active, doms, domBy, isFront, plat, focusId) {
   }).join('');
   tbody.querySelectorAll('tr[data-row]').forEach(tr => {
     const id = tr.getAttribute('data-row');
-    tr.addEventListener('mouseenter', () => { if (activeIds.has(id)) { state.hovered = id; render(); } });
-    tr.addEventListener('mouseleave', () => { state.hovered = null; render(); });
-    tr.addEventListener('click', e => { if (!e.target.matches('input') && activeIds.has(id)) { state.pinned = state.pinned === id ? null : id; render(); } });
+    tr.addEventListener('mouseenter', () => { if (activeIds.has(id)) hover(id); });
+    tr.addEventListener('mouseleave', () => hover(null));
+    tr.addEventListener('click', e => { if (!e.target.matches('input') && activeIds.has(id)) pin(id); });
   });
   tbody.querySelectorAll('input[data-toggle]').forEach(cb => {
     cb.addEventListener('change', () => {
       const id = cb.getAttribute('data-toggle'), sch = SCHEMES.find(x => x.id === id);
-      if (cb.checked && !state.classes[sch.cls]) state.classes[sch.cls] = true;
+      if (cb.checked && !state.classes[sch.cls]) {
+        for (const s of SCHEMES) if (s.cls === sch.cls) state.enabled[s.id] = false;
+        state.classes[sch.cls] = true;
+      }
+      state.hovered = null;
       state.enabled[id] = cb.checked;
       if (state.pinned === id && !cb.checked) state.pinned = null;
       render();
@@ -1229,18 +1427,37 @@ function renderTable(active, doms, domBy, isFront, plat, focusId) {
 }
 
 function syncControls() {
-  document.querySelectorAll('[data-class]').forEach(b => b.setAttribute('aria-pressed', String(state.classes[b.getAttribute('data-class')])));
-  const isAll = state.classes.hash && state.classes.symmetric && state.classes.lattice && SCHEMES.every(s => state.enabled[s.id]);
-  const isNonLat = state.classes.hash && state.classes.symmetric && !state.classes.lattice && SCHEMES.filter(s => s.cls !== 'lattice').every(s => state.enabled[s.id]);
-  const isHash = state.classes.hash && !state.classes.symmetric && !state.classes.lattice && SCHEMES.filter(s => s.cls === 'hash').every(s => state.enabled[s.id]);
+  const available = availableSchemes();
+  const active = new Set(activeSchemes());
+  const hasClassical = available.some(s => s.cls === 'prequantum');
+  document.getElementById('baseline-note').textContent = hasClassical
+    ? 'Classical signatures are not quantum-resistant. The frontier compares speed and size only.'
+    : 'No classical measurements for Cortex-M. Only the post-quantum comparisons are shown.';
+  document.querySelectorAll('[data-class]').forEach(b => {
+    const rows = available.filter(s => s.cls === b.dataset.class);
+    const count = rows.filter(s => active.has(s)).length;
+    b.disabled = !rows.length;
+    b.setAttribute('aria-pressed', count === 0 ? 'false' : count === rows.length ? 'true' : 'mixed');
+    b.querySelector('.cnt').textContent = rows.length ? `${count} / ${rows.length}` : 'N/A';
+  });
   document.querySelectorAll('[data-preset]').forEach(b => {
-    const p = b.getAttribute('data-preset');
-    b.classList.toggle('active', (p === 'all' && isAll) || (p === 'nonlattice' && isNonLat) || (p === 'hashonly' && isHash));
+    const p = b.dataset.preset;
+    if (p === 'all') b.textContent = `All ${available.length}`;
+    b.disabled = !hasClassical && (p === 'pq' || p === 'classical');
+    const selected = !b.disabled && available.every(s => active.has(s) === PRESETS[p].includes(s.cls));
+    b.classList.toggle('active', selected);
+    b.setAttribute('aria-pressed', String(selected));
   });
   document.querySelectorAll('[data-plat]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-plat') === state.platform)));
   document.getElementById('chk-fit').checked = state.fitActive;
   document.getElementById('chk-steps').checked = state.showSteps;
   document.getElementById('chk-threads').checked = state.showThreads;
+}
+
+function selectPreset(p) {
+  state.hovered = null;
+  for (const s of SCHEMES) state.enabled[s.id] = true;
+  for (const cls of PRESETS.all) state.classes[cls] = PRESETS[p].includes(cls);
 }
 
 const platBar = document.getElementById('platform-bar');
@@ -1249,21 +1466,23 @@ for (const p of PLATFORMS) {
   b.type = 'button'; b.className = 'seg-btn';
   b.setAttribute('data-plat', p.id); b.setAttribute('aria-pressed', String(p.id === state.platform));
   b.textContent = p.label;
-  b.addEventListener('click', () => { state.platform = p.id; render(); });
+  b.addEventListener('click', () => {
+    const hadSelection = activeSchemes().length > 0;
+    state.platform = p.id;
+    state.hovered = null;
+    if (hadSelection && !activeSchemes().length) selectPreset('all');
+    render();
+  });
   platBar.appendChild(b);
 }
 document.querySelectorAll('[data-class]').forEach(btn => btn.addEventListener('click', () => {
   const cls = btn.getAttribute('data-class');
-  state.classes[cls] = !state.classes[cls];
+  state.classes[cls] = btn.getAttribute('aria-pressed') !== 'true';
   if (state.classes[cls]) SCHEMES.filter(s => s.cls === cls).forEach(s => { state.enabled[s.id] = true; });
   render();
 }));
 document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
-  const p = btn.getAttribute('data-preset');
-  SCHEMES.forEach(s => { state.enabled[s.id] = true; });
-  if (p === 'all')        state.classes = { hash: true, symmetric: true, lattice: true };
-  if (p === 'nonlattice') state.classes = { hash: true, symmetric: true, lattice: false };
-  if (p === 'hashonly')   state.classes = { hash: true, symmetric: false, lattice: false };
+  selectPreset(btn.dataset.preset);
   render();
 }));
 document.getElementById('chk-fit').addEventListener('change', e => { state.fitActive = e.target.checked; render(); });
@@ -1272,9 +1491,7 @@ document.getElementById('chk-threads').addEventListener('change', e => { state.s
 
 window.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
-  if (e.key === '1') { state.classes.hash = !state.classes.hash; render(); }
-  else if (e.key === '2') { state.classes.symmetric = !state.classes.symmetric; render(); }
-  else if (e.key === '3') { state.classes.lattice = !state.classes.lattice; render(); }
+  if (/^[1-4]$/.test(e.key)) document.querySelector(`[data-class="${PRESETS.all[Number(e.key) - 1]}"]`).click();
   else if (e.key === 'f' || e.key === 'F') { state.fitActive = !state.fitActive; render(); }
   else if (e.key === 'Escape') { state.pinned = null; state.hovered = null; render(); }
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -1282,7 +1499,8 @@ window.addEventListener('keydown', e => {
     if (!act.length) return;
     const idx = act.findIndex(s => s.id === (state.pinned || state.hovered));
     const next = idx === -1 ? 0 : (idx + (e.key === 'ArrowRight' ? 1 : -1) + act.length) % act.length;
-    state.pinned = act[next].id; render();
+    state.hovered = null;
+    state.pinned = act[next].id; render(true);
   }
 });
 window.__paretoSet = opts => { Object.assign(state, opts); render(); };

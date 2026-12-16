@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLINCS-N[Π] vs. SLH-DSA, Bonsai &amp; leanSPHINCS — Three-Way Pareto Explorer</title>
+<title>Matched-Primitive SLINCS and Classical Baselines — Three-Way Pareto Explorer</title>
 <style>
   :root {
     --paper: #fafaf7;
@@ -36,6 +36,7 @@
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
     gap: 8px 20px; padding-bottom: 10px; border-bottom: 1px solid var(--hair);
   }
+  .title-block a { color: var(--blake3); text-underline-offset: 2px; }
   .title-block h1 {
     margin: 0; font-family: var(--serif); font-weight: 400;
     font-size: 22.5px; letter-spacing: -0.015em; line-height: 1.15;
@@ -61,7 +62,8 @@
     display: grid; grid-template-columns: minmax(0, 1fr) 356px;
     gap: 24px; align-items: start; margin-top: 10px;
   }
-  @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1080px) { .main-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .page { padding: 14px; } .seg-tabs { flex-wrap: wrap; } }
 
   svg#pareto-svg { display: block; width: 100%; height: auto; overflow: visible; }
   .halo-paper { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
@@ -78,12 +80,14 @@
   .family-curve  { fill: none; stroke: rgba(30, 64, 175, 0.30); stroke-width: 1.55; stroke-dasharray: 2 3; pointer-events: none; }
   .pt-node { cursor: pointer; transition: opacity 150ms ease; }
   .pt-node:focus { outline: none; }
+  .pt-node:focus-visible circle { stroke: var(--blake3); stroke-dasharray: 2 2; }
   .pt-label { font-family: var(--sans); font-size: 10.8px; font-variant-numeric: tabular-nums; pointer-events: none; }
   .pt-label.is-blake3 { fill: var(--blake3); font-weight: 650; }
   .pt-label.is-keccak { fill: var(--keccak); font-weight: 600; }
   .pt-label.is-blake2 { fill: var(--blake2); font-weight: 600; }
   .pt-label.is-sha2   { fill: var(--sha2);   font-weight: 600; }
   .pt-label.is-hero   { font-weight: 700; }
+  .pt-label.is-classical { fill: #475569; font-weight: 600; }
   .coord-tag  { font-family: var(--sans); font-size: 10.3px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
   .origin-tag { font-family: var(--sans); font-size: 10.5px; font-weight: 600; fill: var(--blake3); }
   .fold-caption { font-family: var(--serif); font-style: italic; font-size: 10.8px; fill: var(--ink-3); }
@@ -105,11 +109,11 @@
     letter-spacing: 0.08em; color: var(--ink-3); margin: 0 0 7px;
   }
   .rail-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
   }
   .rail-head .rail-label { margin: 0; }
   .quick-bar {
-    display: inline-flex; gap: 2px; background: #efede6; padding: 2px; border-radius: 5px;
+    display: inline-flex; flex-wrap: wrap; gap: 2px; background: #efede6; padding: 2px; border-radius: 5px;
   }
   .quick-btn {
     border: none; background: transparent; padding: 2.5px 6.5px; border-radius: 3.5px;
@@ -167,6 +171,12 @@
   }
   .legend-item { display: inline-flex; align-items: center; gap: 4px; }
 
+  #inspector-block { border-top: 1px solid var(--hair); padding-top: 12px; font-size: 12px; line-height: 1.46; }
+  @media (min-width: 740px) {
+    #detail-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; align-content: start; min-height: 350px; }
+    .detail-head, .detail-sub, .detail-dom { grid-column: 1 / -1; }
+    .kv-grid { grid-row: 4; margin: 4px 0; }
+  }
   .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
   .detail-name { font-size: 14px; font-weight: 650; color: var(--ink); }
   .badge {
@@ -247,8 +257,12 @@
 <div class="page">
   <header class="topbar">
     <div class="title-block">
-      <h1>SLINCS-<em>N</em>[&Pi;] vs. SLH-DSA, Bonsai &amp; leanSPHINCS &mdash; Three-Way Pareto Explorer</h1>
-      <p class="subtitle">Signature size &times; 64&thinsp;B verify time &times; 64&thinsp;B sign time &mdash; lower-left is better on every plane. Hover or click any scheme to trace across all three projections and inspect whole-system security, KeyGen, VK size, and budget.</p>
+      <nav style="font-size:12px;margin-bottom:6px">
+        <a href="./index.html">&larr; bench-sigs dashboard</a> &middot;
+        <a href="./pareto-3way.html">Post-quantum &amp; classical signature comparison</a>
+      </nav>
+      <h1>Matched-Primitive SLINCS &amp; Classical Baselines &mdash; Three-Way Pareto Explorer</h1>
+      <p class="subtitle">December 10, 2026 · 64 B messages · Measurements and models. Closer to the center is better. Classical signatures are not quantum-resistant.</p>
     </div>
     <div class="seg-tabs" role="group" aria-label="Benchmark host">
       <button class="seg-btn" data-host="m6" aria-pressed="true">Apple M6</button>
@@ -265,19 +279,26 @@
         <g id="layer-frontiers"></g>
         <g id="layer-loop"></g>
         <g id="layer-axes"></g>
-        <g id="layer-points"></g>
+        <g id="layer-points" pointer-events="none"></g>
         <g id="layer-labels"></g>
+        <g id="layer-targets"></g>
       </svg>
+      <div id="inspector-block">
+        <div class="rail-label">Selected Scheme Inspector</div>
+        <div id="detail-card"></div>
+      </div>
     </div>
 
-    <aside class="rail" aria-label="Algorithm selection and scheme inspector">
+    <aside class="rail" aria-label="Algorithm selection">
       <div class="rail-block">
         <div class="rail-head">
-          <div class="rail-label">Algorithms (<span id="active-cnt">16/16</span>)</div>
-          <div class="quick-bar" id="preset-grid">
+          <div class="rail-label">Algorithms (<span id="active-cnt"></span>)</div>
+          <div class="quick-bar" id="preset-grid" role="group" aria-label="Quick comparison presets">
             <button class="quick-btn active" data-preset="all">All</button>
+            <button class="quick-btn" data-preset="pq">PQ only</button>
+            <button class="quick-btn" data-preset="classical">Classical</button>
             <button class="quick-btn" data-preset="matched">Matched</button>
-            <button class="quick-btn" data-preset="measured">Meas.</button>
+            <button class="quick-btn" data-preset="measured">Measured</button>
             <button class="quick-btn" data-preset="none">None</button>
           </div>
         </div>
@@ -298,11 +319,6 @@
           </span>
           <span>&middot; <strong>Compare</strong> selects comparable slate</span>
         </div>
-      </div>
-
-      <div class="rail-block" id="inspector-block">
-        <div class="rail-label">Selected Scheme Inspector</div>
-        <div id="detail-card"></div>
       </div>
     </aside>
   </div>
@@ -343,6 +359,10 @@
     <strong>leanSPHINCS Standard</strong> (<code>symbolicsoft/leansphincs-rs 0.1.0 @ 46689453</code> implementing <code>ethereum/lean-sphincs @ 28e21de4</code>, fixed 36&thinsp;B message), and
     <strong>SLH-DSA-SHA2-128s/f</strong> (<code>sphincsplus @ 7ec789a</code>, AVX2 on Ryzen 7 9700X and portable C <code>ref</code> without <code>FEAT_SHA256</code> on Apple M6/M4).
     <br>
+    <strong>Classical baselines (gray triangles):</strong> The same run includes Ed25519, ECDSA P-256 and RSA-2048 via <code>pyca/verified-garbage</code>,
+    and ECDSA secp256k1 via <code>libsecp256k1</code> with SHA-256 inside the timing. These rows compare performance, not post-quantum security.
+    They are excluded from matched-primitive selections. Dashes indicate that the corresponding security, budget or circuit metric is not provided.
+    <br>
     <strong>Calibrated Models (hollow markers):</strong>
     <code>SLINCS-144[BLAKE3]</code> and <code>SLINCS-160[BLAKE3]</code> scale John Servil&rsquo;s measured <code>BLINCS</code> timings by exact <code>rev 2026-12-10-r2</code> compression-call ratios (<code>663/560</code> and <code>711/560</code> Verify; <code>314,112/240,832</code> and <code>449,831/240,832</code> cached Sign; <code>6,504,447/5,079,039</code> and <code>7,307,263/5,079,039</code> KeyGen).
     <code>SLINCS-128[SHA-256]</code> scales measured <code>SLH-DSA-SHA2-128s</code>&rsquo;s own per-compression speed on each host (<code>633/2,158</code> Verify; <code>251,599/1,754,033</code> Sign; <code>5,423,105/292,352</code> KeyGen).
@@ -371,7 +391,8 @@
     { id: 'blake3', label: 'BLAKE3 (BLINCS / SLINCS-N)', color: '#1e40af', cls: 'is-blake3' },
     { id: 'keccak', label: 'Keccak / SHAKE (leanS, SLH, SLINCS)', color: '#0f766e', cls: 'is-keccak' },
     { id: 'blake2', label: 'BLAKE2s/2b (Bonsai, SLINCS-160)', color: '#b45309', cls: 'is-blake2' },
-    { id: 'sha2',   label: 'SHA-256 (SLH-DSA, SLINCS-128)', color: '#7c3aed', cls: 'is-sha2' }
+    { id: 'sha2',   label: 'SHA-256 (SLH-DSA, SLINCS-128)', color: '#7c3aed', cls: 'is-sha2' },
+    { id: 'prequantum', label: 'Classical (pre-quantum)', color: '#475569', cls: 'is-classical' }
   ];
 
   // Exact verified dataset from servil-software-factory/bench-sigs @ 260838c4 (dataset 2026-12-10-blincs-128)
@@ -828,6 +849,139 @@
     }
   ];
 
+  // tools/sync_perf_views.py: medians in µs from this explorer's 2026-12-10 run.
+  const CLASSICAL = [
+    {
+      "id": "ed25519_vg",
+      "name": "Ed25519",
+      "short": "Ed25519",
+      "cls": "prequantum",
+      "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+      "sig": 64,
+      "pk": 32,
+      "m": {
+        "m6_64": {
+          "sign": 3.438,
+          "verify": 15.889,
+          "keygen": 3.234,
+          "approx": false
+        },
+        "zen5_64": {
+          "sign": 2.577,
+          "verify": 11.543,
+          "keygen": 2.278,
+          "approx": false
+        },
+        "m4_64": {
+          "sign": 3.822,
+          "verify": 18.765,
+          "keygen": 3.552,
+          "approx": false
+        }
+      }
+    },
+    {
+      "id": "ecdsa_p256_vg",
+      "name": "ECDSA P-256",
+      "short": "P-256",
+      "cls": "prequantum",
+      "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+      "sig": 64,
+      "pk": 65,
+      "m": {
+        "m6_64": {
+          "sign": 5.178,
+          "verify": 17.453,
+          "keygen": 3.647,
+          "approx": false
+        },
+        "zen5_64": {
+          "sign": 5.645,
+          "verify": 18.577,
+          "keygen": 4.185,
+          "approx": false
+        },
+        "m4_64": {
+          "sign": 6.083,
+          "verify": 19.551,
+          "keygen": 4.307,
+          "approx": false
+        }
+      }
+    },
+    {
+      "id": "ecdsa_secp256k1",
+      "name": "ECDSA secp256k1",
+      "short": "secp256k1",
+      "cls": "prequantum",
+      "assumption": "Elliptic-curve discrete log (~128-bit classical)",
+      "sig": 64,
+      "pk": 33,
+      "m": {
+        "m6_64": {
+          "sign": 20.416,
+          "verify": 12.243,
+          "keygen": 16.764,
+          "approx": false
+        },
+        "zen5_64": {
+          "sign": 23.594,
+          "verify": 19.257,
+          "keygen": 20.333,
+          "approx": false
+        },
+        "m4_64": {
+          "sign": 23.057,
+          "verify": 13.656,
+          "keygen": 19.031,
+          "approx": false
+        }
+      }
+    },
+    {
+      "id": "rsa2048_vg",
+      "name": "RSA-2048",
+      "short": "RSA-2048",
+      "cls": "prequantum",
+      "assumption": "Integer factoring (~112-bit classical)",
+      "sig": 256,
+      "pk": 270,
+      "m": {
+        "m6_64": {
+          "sign": 235.817,
+          "verify": 6.585,
+          "keygen": 32197.371,
+          "approx": false
+        },
+        "zen5_64": {
+          "sign": 138.124,
+          "verify": 5.002,
+          "keygen": 34544.411,
+          "approx": false
+        },
+        "m4_64": {
+          "sign": 271.294,
+          "verify": 7.521,
+          "keygen": 34892.359,
+          "approx": false
+        }
+      }
+    }
+  ];
+  for (const row of CLASSICAL) {
+    const hosts = {};
+    for (const host of Object.keys(HOSTS)) {
+      const m = row.m[host + '_64'];
+      hosts[host] = { verify: m.verify, sign: m.sign / 1000, keygen: m.keygen / 1000 };
+    }
+    SCHEMES.push({
+      id: row.id, name: row.name, short: row.short, family: row.cls, shape: 'triangle',
+      primitive: 'Pre-quantum', measured: true, sig: row.sig, vk: row.pk, hosts,
+      budget: '—', secU1: '—', secU15: '—', secU1Note: row.assumption,
+      basisNote: 'Measured classical baseline, not a post-quantum candidate'
+    });
+  }
+
   // Single-alternative compare cohorts + explicit comparability role tags:
   const ALTERNATIVES = [
     { id: 'bonsai_reg',       label: 'Bonsai (Reg)',      cohort: ['bonsai_reg', 'blincs_128', 'slincs_128_b2s', 'slincs_160_b2s', 'slincs_160_b3'],
@@ -852,7 +1006,9 @@
 
   const PRESETS = {
     all:      () => new Set(SCHEMES.map(s => s.id)),
-    matched:  () => new Set(SCHEMES.filter(s => s.family !== 'blake3').map(s => s.id)),
+    pq:       () => new Set(SCHEMES.filter(s => s.family !== 'prequantum').map(s => s.id)),
+    classical: () => new Set(CLASSICAL.map(s => s.id)),
+    matched:  () => new Set(SCHEMES.filter(s => s.family !== 'blake3' && s.family !== 'prequantum').map(s => s.id)),
     n128:     () => new Set(['blincs_128', 'slincs_128_sha2', 'slh_sha2_128s', 'slh_sha2_128f', 'slincs_128_shake', 'slh_shake_128s', 'slh_shake_128f']),
     n144:     () => new Set(['blincs_128', 'slincs_144_b3', 'slincs_128_shake', 'slincs_144_keccak', 'leansphincs_std', 'leansphincs_auto']),
     n160:     () => new Set(['blincs_128', 'slincs_160_b3', 'slincs_128_b2s', 'slincs_160_b2s', 'bonsai_reg', 'bonsai_cust']),
@@ -906,6 +1062,7 @@
 
   function fmtUs(v) { return v < 10 ? v.toFixed(2) + ' \u00b5s' : v < 100 ? v.toFixed(1) + ' \u00b5s' : Math.round(v) + ' \u00b5s'; }
   function fmtMs(v) {
+    if (v < 1) return fmtUs(v * 1000);
     if (v >= 1000) return (v / 1000).toFixed(2) + ' s';
     if (v >= 100)  return Math.round(v) + ' ms';
     if (v >= 10)   return v.toFixed(1) + ' ms';
@@ -916,7 +1073,7 @@
     const d = ((val - base) / base) * 100;
     const sign = d >= 0 ? '+' : '';
     if (Math.abs(d) >= 1000) return '(' + sign + Math.round(d).toLocaleString('en-US') + '%)';
-    return '(' + sign + d.toFixed(1) + '%)';
+    return '(' + sign + d.toFixed(d < -99.9 ? 2 : 1) + '%)';
   }
 
   function computePareto3D(list) {
@@ -1045,7 +1202,7 @@
         const y2 = y1 + h;
         const box = { x1, y1, x2, y2 };
         let penalty = Math.hypot(dx, dy) * 0.6;
-        if (x1 < bounds.x1 || x2 > bounds.x2 || y1 < bounds.y1 || y2 > bounds.y2) penalty += 1500;
+        if (x1 < bounds.x1 || x2 > bounds.x2 || y1 < bounds.y1 || y2 > bounds.y2) continue;
         for (const p of placed) if (intersects(box, p.box)) penalty += 5000;
         for (const o of obstacles) {
           if (o.id === it.id) continue;
@@ -1058,7 +1215,8 @@
           if (penalty < 14) break;
         }
       }
-      placed.push(best);
+      // Prefer the marker to an overlapping label in crowded projections.
+      if (best && bestScore < 500) placed.push(best);
     }
     return placed;
   }
@@ -1099,10 +1257,19 @@
     labels:    document.getElementById('layer-labels')
   };
 
-  function renderPlotAndInspector() {
+  // Keep the hit targets stable when a hover or a keyboard focus redraws the plot.
+  const targets = document.getElementById('layer-targets');
+  function hover(id) {
+    if (state.hovered === id) return;
+    state.hovered = id;
+    renderPlotAndInspector(true);
+  }
+
+  function renderPlotAndInspector(focusOnly = false) {
+    if (!focusOnly) targets.replaceChildren();
     const active = SCHEMES.filter(s => state.enabled.has(s.id));
     const frontier3D = new Set(computePareto3D(active).map(s => s.id));
-    const focusId = state.hovered || (state.enabled.has(state.pinned) ? state.pinned : (active[0] ? active[0].id : null));
+    const focusId = [state.hovered, state.pinned].find(id => state.enabled.has(id)) ?? active[0]?.id;
     const focusScheme = focusId ? schemeById[focusId] : null;
     const S = computeScales(active);
 
@@ -1119,8 +1286,12 @@
 
     // 2. Grid lines, ticks, and quarter-circle alignment arcs
     const verTicks  = pickLogTicks(S.vLo, S.vHi, [5, 10, 20, 50, 100, 200, 500, 1000]);
-    const sigTicks  = pickLogTicks(S.sLo, S.sHi, [5000, 6000, 8000, 10000, 14000, 18000]);
-    const signTicks = pickLogTicks(S.gLo, S.gHi, [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 300]);
+    const sigTicks = pickLogTicks(S.sLo, S.sHi, S.sLo < 1000
+      ? [64, 128, 256, 512, 1000, 2000, 4000, 8000, 16000]
+      : [5000, 6000, 8000, 10000, 14000, 18000]);
+    const signTicks = pickLogTicks(S.gLo, S.gHi, S.gLo < 0.1
+      ? [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+      : [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 300]);
 
     for (const v of verTicks) {
       const x = S.xVer(v);
@@ -1132,12 +1303,13 @@
       const y = S.ySig(s);
       L.grid.appendChild(el('line', { x1: G.OX - G.WS, y1: y, x2: G.OX + G.WV, y2: y, class: 'grid-line' }));
       L.axes.appendChild(el('line', { x1: G.OX - 3, y1: y, x2: G.OX + 3, y2: y, class: 'spine-axis' }));
-      L.axes.appendChild(el('text', { x: G.OX - 7, y: y + 3.5, 'text-anchor': 'end', class: 'tick-lbl halo-wing' }, (s / 1000).toFixed(0) + 'k'));
+      L.axes.appendChild(el('text', { x: G.OX - 7, y: y + 3.5, 'text-anchor': 'end', class: 'tick-lbl halo-wing' }, s < 1000 ? String(s) : (s / 1000) + 'k'));
     }
     for (const g of signTicks) {
       const xl = S.xSign(g);
       const yd = S.ySign(g);
       const r  = S.rSign(g);
+      if (r < 20) continue;
       L.grid.appendChild(el('line', { x1: xl, y1: G.OY - G.HS, x2: xl, y2: G.OY, class: 'grid-line' }));
       L.grid.appendChild(el('line', { x1: G.OX, y1: yd, x2: G.OX + G.WV, y2: yd, class: 'grid-line' }));
       L.grid.appendChild(el('path', {
@@ -1160,7 +1332,7 @@
     L.axes.appendChild(el('line', { x1: S.xSign(dr.minG), y1: G.OY, x2: S.xSign(dr.maxG), y2: G.OY, class: 'range-frame' }));
     L.axes.appendChild(el('line', { x1: G.OX, y1: S.ySign(dr.minG), x2: G.OX, y2: S.ySign(dr.maxG), class: 'range-frame' }));
 
-    L.axes.appendChild(el('text', { x: G.OX + G.WV, y: G.OY + 29, 'text-anchor': 'end', class: 'axis-title' }, `64 B Verify Time (${HOSTS[state.host].label}, \u00b5s, log) \u2192`));
+    L.axes.appendChild(el('text', { x: G.OX + G.WV, y: G.OY + G.WS + 22, 'text-anchor': 'end', class: 'axis-title' }, `64 B Verify Time (${HOSTS[state.host].label}, \u00b5s, log) \u2192`));
     L.axes.appendChild(el('text', { x: G.OX - 8, y: G.OY - G.HS - 10, 'text-anchor': 'end', class: 'axis-title' }, '\u2191 Signature Size (bytes, log)'));
     L.axes.appendChild(el('text', { x: G.OX - G.WS, y: G.OY + 29, 'text-anchor': 'start', class: 'axis-title' }, '\u2190 64 B Sign (ms, log)'));
     L.axes.appendChild(el('text', { x: G.OX - 8, y: G.OY + G.WS + 14, 'text-anchor': 'end', class: 'axis-title' }, '\u2193 64 B Sign (ms, log)'));
@@ -1240,27 +1412,44 @@
         { plane: 'left', x: S.xSign(m.sign),  y: S.ySig(m.sig), arr: leftItems },
         { plane: 'bot',  x: S.xVer(m.verify), y: S.ySign(m.sign), arr: botItems }
       ];
+      if (!focusOnly) {
+        const hit = el('g', { class: 'pt-node', tabindex: 0, role: 'button', 'data-scheme': s.id,
+          'aria-label': `${s.name}: ${fmtBytes(m.sig)}, verify ${fmtUs(m.verify)}, sign ${fmtMs(m.sign)}` });
+        for (const c of coords) hit.appendChild(el('circle', { cx: c.x, cy: c.y, r: 8, fill: 'transparent' }));
+        hit.addEventListener('mouseenter', () => hover(s.id));
+        hit.addEventListener('mouseleave', () => hover(null));
+        hit.addEventListener('focus', () => hover(s.id));
+        hit.addEventListener('blur', () => hover(null));
+        hit.addEventListener('click', () => pin(s));
+        hit.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.pinned = s.id; renderPlotAndInspector(true); }
+        });
+        targets.appendChild(hit);
+      }
       for (const c of coords) {
-        const g = el('g', { class: 'pt-node', opacity: op, tabindex: 0, 'data-id': s.id });
+        const g = el('g', { opacity: op, 'data-id': s.id });
         if (isFocus) {
           g.appendChild(el('circle', { cx: c.x, cy: c.y, r: r + 4.5, fill: fam.color, 'fill-opacity': 0.14 }));
         }
         g.appendChild(makeMarker(s.shape, c.x, c.y, r, fam.color, s.measured, isHeroScheme));
-        g.addEventListener('mouseenter', () => { state.hovered = s.id; renderPlotAndInspector(); });
-        g.addEventListener('mouseleave', () => { state.hovered = null; renderPlotAndInspector(); });
-        g.addEventListener('click', () => { state.pinned = s.id; render(); });
         L.points.appendChild(g);
 
         c.arr.push({
           id: s.id, x: c.x, y: c.y, text: s.short,
           cls: `pt-label ${fam.cls} ${isHeroScheme ? 'is-hero' : ''}`,
+          trace: isFocus || isHeroScheme || isF || s.family === 'prequantum',
           priority: (isFocus ? 100 : 0) + (isHeroScheme ? 50 : 0) + (isF ? 20 : 0) + (s.measured ? 5 : 0)
         });
       }
     }
 
     const drawLabels = (items, bounds, haloCls) => {
-      const placed = placeLabels(items, bounds, items);
+      // Including 64-byte signatures compresses the cluster of larger signatures.
+      // Label the full comparison in the main plane; keep crowded wings for tracing.
+      const labels = haloCls === 'halo-wing' && items.length > 10
+        ? items.filter(p => p.trace)
+        : items;
+      const placed = placeLabels(labels, bounds, items);
       for (const p of placed) {
         if (p.dist > 17) {
           L.labels.appendChild(el('line', { x1: p.x, y1: p.y, x2: p.tx, y2: p.ty - 3, class: 'leader-line' }));
@@ -1280,6 +1469,7 @@
   }
 
   function render() {
+    state.hovered = null;
     const { active, frontier3D, focusScheme } = renderPlotAndInspector();
     renderAlgoPanel(active, focusScheme);
     renderTable(active, frontier3D, focusScheme);
@@ -1333,6 +1523,20 @@
     return `<svg width="11" height="11"><polygon points="5.5,1.2 10,9.4 1,9.4" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
   }
 
+  function setEnabled(id, on) {
+    if (on) state.enabled.add(id); else state.enabled.delete(id);
+    state.selectedAlt = null;
+    state.preset = 'custom';
+    updateUrlQuery(null, null);
+    updatePresetButtons();
+  }
+
+  function pin(s) {
+    if (!state.enabled.has(s.id)) setEnabled(s.id, true);
+    state.pinned = s.id;
+    render();
+  }
+
   function renderAlgoPanel(active, focusScheme) {
     const cntEl = document.getElementById('active-cnt');
     if (cntEl) cntEl.textContent = `${active.length}/${SCHEMES.length}`;
@@ -1356,10 +1560,7 @@
       cb.addEventListener('click', (ev) => { ev.stopPropagation(); });
       cb.addEventListener('change', (ev) => {
         ev.stopPropagation();
-        if (cb.checked) state.enabled.add(s.id); else state.enabled.delete(s.id);
-        if (state.hovered === s.id && !cb.checked) state.hovered = null;
-        state.preset = 'custom';
-        updatePresetButtons();
+        setEnabled(s.id, cb.checked);
         render();
       });
 
@@ -1369,13 +1570,9 @@
 
       const nm = document.createElement('span');
       nm.className = 'algo-name';
-      nm.textContent = isAlt ? altById[s.id].label : s.short;
+      nm.textContent = isAlt ? altById[s.id].label : s.family === 'prequantum' ? s.name : s.short;
       nm.title = s.name;
-      nm.addEventListener('click', () => {
-        if (!state.enabled.has(s.id)) state.enabled.add(s.id);
-        state.pinned = s.id;
-        render();
-      });
+      nm.addEventListener('click', () => pin(s));
 
       row.appendChild(cb);
       row.appendChild(sw);
@@ -1396,8 +1593,8 @@
         row.appendChild(tag);
       }
 
-      row.addEventListener('mouseenter', () => { if (state.enabled.has(s.id)) { state.hovered = s.id; renderPlotAndInspector(); } });
-      row.addEventListener('mouseleave', () => { if (state.hovered === s.id) { state.hovered = null; renderPlotAndInspector(); } });
+      row.addEventListener('mouseenter', () => { if (state.enabled.has(s.id)) hover(s.id); });
+      row.addEventListener('mouseleave', () => hover(null));
       return row;
     };
 
@@ -1420,6 +1617,15 @@
     listSl.className = 'algo-list';
     for (const id of SLINCS_ORDER) listSl.appendChild(makeRow(schemeById[id], false));
     panel.appendChild(listSl);
+
+    const baseline = document.createElement('div');
+    baseline.className = 'algo-group-hdr';
+    baseline.textContent = famById.prequantum.label;
+    panel.appendChild(baseline);
+    const list = document.createElement('div');
+    list.className = 'algo-list';
+    for (const {id} of CLASSICAL) list.appendChild(makeRow(schemeById[id], false));
+    panel.appendChild(list);
   }
 
   function renderInspector(active, frontier3D, focusScheme) {
@@ -1437,7 +1643,7 @@
       const dVer = isBase ? '' : `<span class="kv-delta">${fmtDelta(m.verify, base.verify)}</span>`;
       const dSgn = isBase ? '' : `<span class="kv-delta">${fmtDelta(m.sign, base.sign)}</span>`;
       const dKg  = isBase ? '' : `<span class="kv-delta">${fmtDelta(m.keygen, base.keygen)}</span>`;
-      const dR1  = isBase ? '' : `<span class="kv-delta">${fmtDelta(focusScheme.r1cs, schemeById.blincs_128.r1cs)}</span>`;
+      const dR1 = isBase || focusScheme.r1cs == null ? '' : `<span class="kv-delta">${fmtDelta(focusScheme.r1cs, schemeById.blincs_128.r1cs)}</span>`;
 
       card.innerHTML = `
         <div class="detail-head">
@@ -1461,11 +1667,11 @@
           <dt>KeyGen Time</dt><dd>${fmtMs(m.keygen)}${dKg}</dd>
           <dt>Verifying Key (VK)</dt><dd>${focusScheme.vk} B</dd>
           <dt>Signature Budget</dt><dd>${focusScheme.budget.replace('10^9', '10<sup>9</sup>').replace('2^21', '2<sup>21</sup>').replace('2^28', '2<sup>28</sup>').replace('2^64', '2<sup>64</sup>')}</dd>
-          <dt>F<sub>2</sub>-R1CS (hash-core)</dt><dd>${focusScheme.r1cs.toFixed(2)}M${dR1}</dd>
+          <dt>F<sub>2</sub>-R1CS (hash-core)</dt><dd>${focusScheme.r1cs == null ? '—' : focusScheme.r1cs.toFixed(2) + 'M'}${dR1}</dd>
         </dl>
         <div class="detail-dom">
           <div><strong>Security basis:</strong> ${focusScheme.secU1Note}.</div>
-          <div style="margin-top:3px;"><strong>Multi-user (10<sup>15</sup>):</strong> ${focusScheme.secU15Note}.</div>
+          ${focusScheme.secU15Note ? `<div style="margin-top:3px;"><strong>Multi-user (10<sup>15</sup>):</strong> ${focusScheme.secU15Note}.</div>` : ''}
           <div style="margin-top:3px;"><strong>Data basis:</strong> ${focusScheme.basisNote}.</div>
           ${doms.length > 0 ? `<div style="margin-top:4px;"><strong>Dominated on (Sig, Ver, Sign) by:</strong> ${doms.map(x => x.short).join(', ')}.</div>` : `<div style="margin-top:4px;"><strong>Pareto status:</strong> Nondominated across all active schemes on (Sig, Verify, Sign).</div>`}
         </div>
@@ -1503,32 +1709,27 @@
         <td>${budgetHtml}</td>
         <td>${s.secU1}</td>
         <td class="${s.secU15Warn ? 'sec-warn' : 'sec-good'}">${s.secU15}</td>
-        <td>${s.r1cs.toFixed(2)}M${tdD(s.r1cs, baseR1)}</td>
+        <td>${s.r1cs == null ? '—' : s.r1cs.toFixed(2) + 'M' + tdD(s.r1cs, baseR1)}</td>
       `;
       const cb = tr.querySelector('input.row-check');
       cb.addEventListener('click', (ev) => { ev.stopPropagation(); });
       cb.addEventListener('change', (ev) => {
         ev.stopPropagation();
-        if (cb.checked) state.enabled.add(s.id); else state.enabled.delete(s.id);
-        if (state.hovered === s.id && !cb.checked) state.hovered = null;
-        state.preset = 'custom';
-        updatePresetButtons();
+        setEnabled(s.id, cb.checked);
         render();
       });
-      tr.addEventListener('click', () => {
-        if (!state.enabled.has(s.id)) state.enabled.add(s.id);
-        state.pinned = s.id;
-        render();
-      });
-      tr.addEventListener('mouseenter', () => { if (state.enabled.has(s.id)) { state.hovered = s.id; renderPlotAndInspector(); } });
-      tr.addEventListener('mouseleave', () => { if (state.hovered === s.id) { state.hovered = null; renderPlotAndInspector(); } });
+      tr.addEventListener('click', () => pin(s));
+      tr.addEventListener('mouseenter', () => { if (state.enabled.has(s.id)) hover(s.id); });
+      tr.addEventListener('mouseleave', () => hover(null));
       tb.appendChild(tr);
     }
   }
 
   function updatePresetButtons() {
     document.querySelectorAll('#preset-grid .quick-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.preset === state.preset);
+      const selected = b.dataset.preset === state.preset;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', String(selected));
     });
   }
 
@@ -1545,9 +1746,8 @@
   document.querySelectorAll('#preset-grid .quick-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = btn.dataset.preset;
-      const curActive = SCHEMES.filter(s => state.enabled.has(s.id));
       state.selectedAlt = null;
-      state.enabled = PRESETS[p](curActive);
+      state.enabled = PRESETS[p]();
       state.preset = p;
       updateUrlQuery(p === 'all' ? null : 'preset', p === 'all' ? null : p);
       updatePresetButtons();
@@ -1559,7 +1759,7 @@
   document.getElementById('chk-curve').addEventListener('change', (e) => { state.showCurve = e.target.checked; render(); });
   document.getElementById('chk-loop').addEventListener('change', (e) => { state.showLoop = e.target.checked; render(); });
 
-  // Optional URL query: ?compare=<altId> or ?preset=<matched|n128|n144|n160|measured|all>
+  // Optional URL query: ?compare=<altId> or ?preset=<pq|classical|matched|n128|n144|n160|measured|all>
   try {
     const sp = new URLSearchParams(window.location.search);
     const cmp = sp.get('compare');
@@ -1581,6 +1781,7 @@
     }
   } catch (_) {}
 
+  updatePresetButtons();
   render();
 })();
 </script>

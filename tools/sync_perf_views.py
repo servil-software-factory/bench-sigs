@@ -3,14 +3,16 @@
 
 Reads one canonical `results/<run>/raw/*.tsv` directory, writes `docs/metrics.json`
 (single machine-readable source of truth), and deterministically syncs or checks:
-  - `docs/pareto-3way.html` (and `docs/preview-pareto-3way.html` if present)
+  - `docs/pareto-3way.html` (and the legacy PQ preview if present)
+  - classical baselines in `docs/slincs-matched-pareto-3way.html` from its own run
   - `README.md` (between `<!-- BEGIN:CANONICAL_7HOST_TABLE -->` markers)
   - optional `--blincs-paper PATH` (`docs/index.html`: SCHEMES JSON, table, prose)
 
 Usage:
-    python3 tools/sync_perf_views.py --results results/2026-12-11-blincs-128-wave2 [--blincs-paper /path/to/blincs-paper]
-    python3 tools/sync_perf_views.py --results results/2026-12-11-blincs-128-wave2 --check [--blincs-paper /path/to/blincs-paper]
+    python3 tools/sync_perf_views.py --results results/2026-12-11-blincs-128-0180 [--blincs-paper /path/to/blincs-paper]
+    python3 tools/sync_perf_views.py --results results/2026-12-11-blincs-128-0180 --check [--blincs-paper /path/to/blincs-paper]
     python3 tools/sync_perf_views.py --self-test
+    python3 tools/test_pareto.py
 """
 
 from __future__ import annotations
@@ -18,11 +20,16 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import re
 import statistics
 import sys
 import tempfile
 from pathlib import Path
+
+# Use the adjacent dashboard generator even when run as an isolated script (python -I).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_map import CONTENDER_INFO
 
 HOSTS = [
     ("apple-m6", "Apple M6", "bare metal"),
@@ -157,39 +164,80 @@ def render_readme_table(metrics: dict) -> str:
     return "\n".join(lines)
 
 
-def patch_pareto_html(html: str, metrics: dict) -> str:
-    """Update the embedded JSON `const SCHEMES = [...];` numbers and dataset tag in pareto-3way.html."""
-    m6 = metrics["hosts"]["apple-m6"]["contenders"]
-    m4 = metrics["hosts"]["apple-m4"]["contenders"]
-    z5 = metrics["hosts"]["x86-9700x"]["contenders"]
+# Both explorers sign 64 B. Only the main explorer varies the verification workload.
+DESKTOP_VIEWS = {
+    "m6_64": ("apple-m6", "64 B"),
+    "m6_1m": ("apple-m6", "1 MiB"),
+    "zen5_64": ("x86-9700x", "64 B"),
+    "m4_64": ("apple-m4", "64 B"),
+}
+MATCHED_RESULTS = "2026-12-10-blincs-128"
 
+
+def desktop_times(metrics: dict, cid: str, *, matched: bool = False) -> dict:
+    views = {}
+    for key, (host, size) in DESKTOP_VIEWS.items():
+        if matched and size != "64 B":
+            continue
+        m = metrics["hosts"][host]["contenders"][cid]
+        times = {"sign": m["sign"]["64 B"], "verify": m["verify"][size]}
+        if matched:
+            times["keygen"] = m["keygen"]["seed"]
+        if not all(math.isfinite(v) and v > 0 for v in times.values()):
+            raise ValueError(f"invalid Pareto timing: {cid} on {host} ({size})")
+        views[key] = {**times, "approx": False}
+    return views
+
+
+def classical_rows(metrics: dict, *, matched: bool = False) -> list[dict]:
+    """Use the dashboard's selected implementations and wire sizes, not the fastest row per cell."""
+    return [
+        {
+            "id": cid,
+            "name": info["name"],
+            "short": info["short"].removeprefix("ECDSA "),
+            "cls": info["family"],
+            "assumption": info["assumption"],
+            "sig": info["sig_bytes"],
+            "pk": info["pk_bytes"],
+            "m": desktop_times(metrics, cid, matched=matched),
+        }
+        for cid, info in CONTENDER_INFO.items() if info["family"] == "prequantum"
+    ]
+
+
+def patch_pareto_html(html: str, metrics: dict, *, include_classical: bool = True) -> str:
+    """Update the embedded JSON `const SCHEMES = [...];` numbers and dataset tag in pareto-3way.html."""
     pat = re.compile(r"(const SCHEMES = )(\[.*?\n\])(;)", re.DOTALL)
     m = pat.search(html)
     if not m:
         raise ValueError("pareto-3way.html missing `const SCHEMES = [...];` block")
-    schemes = json.loads(m.group(2))
+    schemes = [s for s in json.loads(m.group(2)) if s.get("cls") != "prequantum"]
     for item in schemes:
-        cid = PARETO_ID_TO_CONTENDER.get(item.get("id", ""))
-        if not cid or cid not in m6:
-            continue
-        mm = item.get("m")
-        if not isinstance(mm, dict):
-            continue
-        updates = {
-            "m6_64": (m6[cid]["sign"]["64 B"], m6[cid]["verify"]["64 B"]),
-            "m6_1m": (m6[cid]["sign"]["64 B"], m6[cid]["verify"]["1 MiB"]),
-            "zen5_64": (z5[cid]["sign"]["64 B"], z5[cid]["verify"]["64 B"]),
-            "m4_64": (m4[cid]["sign"]["64 B"], m4[cid]["verify"]["64 B"]),
-        }
-        for key, (sg, vg) in updates.items():
-            if key in mm and isinstance(mm[key], dict):
-                mm[key]["sign"] = round(sg, 3)
-                mm[key]["verify"] = round(vg, 3)
+        cid = PARETO_ID_TO_CONTENDER.get(item["id"])
+        if cid:
+            item["m"].update(desktop_times(metrics, cid))  # Keep the separate Cortex-M models.
+    if include_classical:
+        schemes.extend(classical_rows(metrics))
     dumped = json.dumps(schemes, indent=2)
     out = html[: m.start(2)] + dumped + html[m.end(2) :]
     dataset = Path(metrics["results_dir"]).name
     out = re.sub(r"2026-\d{2}-\d{2}-blincs-128(?:-[a-z0-9]+)?", dataset, out)
     return out
+
+
+def patch_matched_html(html: str, results: Path) -> str:
+    """Keep the matched-primitive explorer on the same run as its calibrated models."""
+    block = re.search(r"const CLASSICAL = (\[.*?\n  \]);", html, re.DOTALL)
+    if not block:
+        raise ValueError("matched explorer missing CLASSICAL block")
+    # This frozen dataset need not cover hosts added to the dashboard in later runs.
+    raw = results / MATCHED_RESULTS / "raw"
+    hosts = {host: {"contenders": parse_host_tsv(raw / f"{host}.tsv")[0]}
+             for host, size in DESKTOP_VIEWS.values() if size == "64 B"}
+    rows = classical_rows({"hosts": hosts}, matched=True)
+    text = json.dumps(rows, indent=2).replace("\n", "\n  ")
+    return html[:block.start(1)] + text + html[block.end(1):]
 
 
 def fmt_us_cell(us: float) -> str:
@@ -296,7 +344,26 @@ def run_self_test() -> int:
         '    "m4_64": { "sign": 9999.0, "verify": 99.0, "approx": false }\n'
         '  }\n}\n];\n<!-- dataset 2026-12-10-blincs-128 -->'
     )
+    for host in sample_metrics["hosts"].values():
+        for cid, info in CONTENDER_INFO.items():
+            if info["family"] == "prequantum":
+                host["contenders"][cid] = {
+                    "keygen": {"seed": 6.0},
+                    "sign": {"64 B": 3.0, "1 MiB": 700.0},
+                    "verify": {"64 B": 14.0, "1 MiB": 450.0},
+                }
     pareto_out = patch_pareto_html(pareto_in, sample_metrics)
+    assert patch_pareto_html(pareto_out, sample_metrics) == pareto_out
+    assert '"ed25519_vg"' in pareto_out and '"verify": 450.0' in pareto_out and '"sign": 700.0' not in pareto_out
+    check = sample_metrics["hosts"]["apple-m4"]["contenders"]["ed25519_vg"]["verify"]
+    check["64 B"] = 0.0
+    try:
+        patch_pareto_html(pareto_in, sample_metrics)
+        raise AssertionError("zero verification time is invalid on a log axis")
+    except ValueError as exc:
+        assert "ed25519_vg on apple-m4" in str(exc)
+    finally:
+        check["64 B"] = 14.0
     assert '"sign": 1620.0' in pareto_out and '"verify": 7.35' in pareto_out, pareto_out
     assert "2026-12-11-test" in pareto_out, pareto_out
     assert pareto_out != pareto_in
@@ -362,7 +429,12 @@ def main(argv: list[str] | None = None) -> int:
     for rel in ("docs/pareto-3way.html", "docs/preview-pareto-3way.html"):
         p = args.repo / rel
         if p.exists():
-            apply_or_check(p, patch_pareto_html(p.read_text(encoding="utf-8"), metrics))
+            include_classical = p.name == "pareto-3way.html"  # The legacy PQ preview has no classical controls.
+            apply_or_check(p, patch_pareto_html(p.read_text(encoding="utf-8"), metrics, include_classical=include_classical))
+
+    matched = args.repo / "docs/slincs-matched-pareto-3way.html"
+    if matched.exists():
+        apply_or_check(matched, patch_matched_html(matched.read_text(encoding="utf-8"), args.repo / "results"))
 
     readme_p = args.repo / "README.md"
     if readme_p.exists():

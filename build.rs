@@ -24,11 +24,40 @@ fn main() {
     build_fndsa512(&deps_dir, &arch);
 }
 
+fn new_cc(cpp: bool) -> cc::Build {
+    let mut b = cc::Build::new();
+    if cpp {
+        b.cpp(true);
+    }
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let env_key = if cpp { "CXX" } else { "CC" };
+        if env::var_os(env_key).is_none() {
+            let name = if cpp { "clang++.exe" } else { "clang.exe" };
+            let llvm = PathBuf::from(r"C:\Program Files\LLVM\bin").join(name);
+            if llvm.exists() {
+                b.compiler(llvm);
+            } else {
+                b.compiler(if cpp { "clang++" } else { "clang" });
+            }
+        }
+    }
+    b
+}
+
+fn find_python() -> Option<&'static str> {
+    for cand in ["python3", "python"] {
+        if Command::new(cand).arg("--version").output().is_ok_and(|o| o.status.success()) {
+            return Some(cand);
+        }
+    }
+    None
+}
+
 fn build_mldsa44(deps_dir: &Path, arch: &str) {
     let mono = deps_dir.join("mldsa-native/examples/monolithic_build_native");
     let mld_dir = mono.join("mldsa_native");
 
-    let mut b = cc::Build::new();
+    let mut b = new_cc(false);
     b.opt_level(3)
         .flag("-std=c99")
         .flag("-fomit-frame-pointer")
@@ -59,41 +88,64 @@ fn build_faest_em_128s(deps_dir: &Path, out_dir: &Path, arch: &str) {
     let hpp_path = crt_dir.join("crt_constants_128s.hpp");
     let gen_hdr = crt_dir.join("generated_crt_constants.hpp");
     if !cpp_path.exists() || !hpp_path.exists() {
-        let st = Command::new("python3")
-            .arg(faest.join("tools/vole_mult_tables.py"))
-            .args(["--preset", "128s", "--out"])
-            .arg(&json_path)
-            .status()
-            .expect("python3 vole_mult_tables.py");
-        assert!(st.success(), "vole_mult_tables.py failed");
+        let pregen_cpp = deps_dir.join("faest_crt/crt_constants_128s.cpp");
+        let pregen_hpp = deps_dir.join("faest_crt/crt_constants_128s.hpp");
+        if pregen_cpp.exists() && pregen_hpp.exists() {
+            fs::copy(&pregen_cpp, &cpp_path).unwrap();
+            fs::copy(&pregen_hpp, &hpp_path).unwrap();
+        } else {
+            let py = find_python().expect("python3/python (or pre-generated BENCH_SIGS_DEPS/faest_crt) required");
+            let st = Command::new(py)
+                .arg(faest.join("tools/vole_mult_tables.py"))
+                .args(["--preset", "128s", "--out"])
+                .arg(&json_path)
+                .status()
+                .expect("python vole_mult_tables.py");
+            assert!(st.success(), "vole_mult_tables.py failed");
 
-        let cpp_out = Command::new("python3")
-            .arg(faest.join("tools/gen_crt_tables.py"))
-            .arg(&json_path)
-            .output()
-            .expect("gen_crt_tables.py cpp");
-        assert!(cpp_out.status.success(), "gen_crt_tables.py cpp failed");
-        fs::write(&cpp_path, cpp_out.stdout).unwrap();
+            let cpp_out = Command::new(py)
+                .arg(faest.join("tools/gen_crt_tables.py"))
+                .arg(&json_path)
+                .output()
+                .expect("gen_crt_tables.py cpp");
+            assert!(cpp_out.status.success(), "gen_crt_tables.py cpp failed");
+            fs::write(&cpp_path, cpp_out.stdout).unwrap();
 
-        let hpp_out = Command::new("python3")
-            .arg(faest.join("tools/gen_crt_tables.py"))
-            .arg("--header")
-            .arg(&json_path)
-            .output()
-            .expect("gen_crt_tables.py header");
-        assert!(hpp_out.status.success(), "gen_crt_tables.py header failed");
-        fs::write(&hpp_path, hpp_out.stdout).unwrap();
+            let hpp_out = Command::new(py)
+                .arg(faest.join("tools/gen_crt_tables.py"))
+                .arg("--header")
+                .arg(&json_path)
+                .output()
+                .expect("gen_crt_tables.py header");
+            assert!(hpp_out.status.success(), "gen_crt_tables.py header failed");
+            fs::write(&hpp_path, hpp_out.stdout).unwrap();
+        }
     }
     fs::write(&gen_hdr, "#include \"crt_constants_128s.hpp\"\n").unwrap();
 
-    let mut xkcp_incs = vec![
+    let mut xkcp_incs = Vec::new();
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") && arch == "x86_64" {
+        // XKCP's KeccakP-1600-AVX2.s uses SysV x86-64 ABI and guards FORCE_SYSV
+        // behind `#ifdef __MINGW32__`; enable it for Windows Clang too so the
+        // AVX2 assembly links cleanly under MSVC target with Clang.
+        let win_inc = out_dir.join("xkcp_win_inc");
+        fs::create_dir_all(&win_inc).unwrap();
+        let hdr_src = fs::read_to_string(xkcp.join("lib/low/KeccakP-1600/AVX2/KeccakP-1600-AVX2.h")).unwrap();
+        let hdr_patched = hdr_src.replace(
+            "#ifdef __MINGW32__",
+            "#if defined(__MINGW32__) || (defined(_WIN32) && defined(__clang__))",
+        );
+        fs::write(win_inc.join("KeccakP-1600-AVX2.h"), hdr_patched).unwrap();
+        xkcp_incs.push(win_inc);
+    }
+    xkcp_incs.extend([
         xkcp.clone(),
         xkcp.join("lib/common"),
         xkcp.join("lib/high/Keccak"),
         xkcp.join("lib/high/Keccak/FIPS202"),
         xkcp.join("lib/low/common"),
         xkcp.join("lib/low/KeccakP-1600/common"),
-    ];
+    ]);
     let mut xkcp_srcs = vec![
         xkcp.join("lib/high/Keccak/FIPS202/KeccakHash.c"),
         xkcp.join("lib/high/Keccak/KeccakSponge.c"),
@@ -107,8 +159,16 @@ fn build_faest_em_128s(deps_dir: &Path, out_dir: &Path, arch: &str) {
             xkcp.join("lib/low/KeccakP-1600-times4/AVX2"),
             xkcp.join("lib/low/KeccakP-1600-times4/AVX2/SnP"),
         ]);
+        let asm_src = if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+            let win_asm = out_dir.join("xkcp_win_inc/KeccakP-1600-AVX2.s");
+            let orig = fs::read_to_string(xkcp.join("lib/low/KeccakP-1600/AVX2/KeccakP-1600-AVX2.s")).unwrap();
+            fs::write(&win_asm, format!(".set old_gas_syntax, 1\n{orig}")).unwrap();
+            win_asm
+        } else {
+            xkcp.join("lib/low/KeccakP-1600/AVX2/KeccakP-1600-AVX2.s")
+        };
         xkcp_srcs.extend([
-            xkcp.join("lib/low/KeccakP-1600/AVX2/KeccakP-1600-AVX2.s"),
+            asm_src,
             xkcp.join("lib/low/KeccakP-1600-times4/AVX2/KeccakP-1600-times4-AVX2.c"),
         ]);
     } else {
@@ -123,16 +183,17 @@ fn build_faest_em_128s(deps_dir: &Path, out_dir: &Path, arch: &str) {
         ]);
     }
 
-    let mut cppb = cc::Build::new();
-    cppb.cpp(true)
-        .opt_level(3)
+    let mut cppb = new_cc(true);
+    cppb.opt_level(3)
         .flag("-std=c++23")
         .flag("-Wno-psabi")
         .define("NDEBUG", None)
         .include(&faest)
-        .include(&crt_dir)
-        .file(faest.join("aes.cpp"))
-        .file(faest.join("polynomials_constants.cpp"))
+        .include(&crt_dir);
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        cppb.file(faest.join("aes.cpp"));
+    }
+    cppb.file(faest.join("polynomials_constants.cpp"))
         .file(&cpp_path)
         .file("csrc/faest_em_128s_wrap.cpp");
     for inc in &xkcp_incs {
@@ -145,7 +206,7 @@ fn build_faest_em_128s(deps_dir: &Path, out_dir: &Path, arch: &str) {
     }
     cppb.compile("faest_em_128s");
 
-    let mut cb = cc::Build::new();
+    let mut cb = new_cc(false);
     cb.opt_level(3).define("NDEBUG", None).include(&faest);
     for inc in &xkcp_incs {
         cb.include(inc);
@@ -163,7 +224,7 @@ fn build_faest_em_128s(deps_dir: &Path, out_dir: &Path, arch: &str) {
 
 fn build_slhdsa_sha2_128s(deps_dir: &Path, arch: &str) {
     let spx = deps_dir.join("sphincsplus");
-    let mut b = cc::Build::new();
+    let mut b = new_cc(false);
     b.opt_level(3)
         .flag("-std=c99")
         .flag("-fomit-frame-pointer")
@@ -262,7 +323,7 @@ fn build_slhdsa_sha2_128f(deps_dir: &Path, out_dir: &Path, arch: &str) {
     )
     .unwrap();
 
-    let mut b = cc::Build::new();
+    let mut b = new_cc(false);
     b.opt_level(3)
         .flag("-std=c99")
         .flag("-fomit-frame-pointer")
@@ -325,7 +386,7 @@ fn build_fndsa512(deps_dir: &Path, arch: &str) {
         pqc.join("crypto_sign/falcon-padded-512/clean")
     };
 
-    let mut b = cc::Build::new();
+    let mut b = new_cc(false);
     b.opt_level(3)
         .flag("-std=c99")
         .flag("-fomit-frame-pointer")

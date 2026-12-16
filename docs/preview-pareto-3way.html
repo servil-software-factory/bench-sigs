@@ -314,7 +314,7 @@
       <tbody id="ref-tbody"></tbody>
     </table>
     <p class="footnote">
-      Native silicon measurements from <code>servil-software-factory/bench-sigs</code> (dataset <code>2026-12-11-blincs-128-0180</code>, 4 alternating quiet rounds, layout pads 0/512/1024/1536): <strong>BLINCS</strong> (<code>SLINCS-128[BLAKE3]</code>, <code>rev 2026-12-10-r2</code>, <code>6,656 B</code> sig, <code>48 B</code> pk, zero grinding, <code>q &le; 2&sup3;&sup0;</code>), <strong>Bonsai</strong> (<code>valargroup/bonsai</code> <code>0.4.0-rc.2</code> Regular, <code>7,812 B</code> sig, <code>40 B</code> pk, <code>q &le; 2&sup2;&sup1;</code>), and <strong>leanSPHINCS</strong> (<code>symbolicsoft/leansphincs-rs</code> <code>0.1.0</code> implementing <code>ethereum/lean-sphincs</code>, <code>5,646 B</code> sig, <code>36 B</code> pk, single-core <code>Profile::Standard</code> <code>q &le; 340,000</code>). Cortex-M55 (400 MHz Helium) and Cortex-M33 (100 MHz) show calibrated cycle estimates and <code>pqm4</code> STM32F407 hardware measurements scaled to 100 MHz. Public key size is listed for reference and is not one of the three plotted Pareto axes.
+      Native silicon measurements from <code>servil-software-factory/bench-sigs</code> (dataset <code>2026-12-11-blincs-128-wave2</code>, 4 alternating quiet rounds, layout pads 0/512/1024/1536): <strong>BLINCS</strong> (<code>SLINCS-128[BLAKE3]</code>, <code>rev 2026-12-10-r2</code>, <code>6,656 B</code> sig, <code>48 B</code> pk, zero grinding, <code>q &le; 2&sup3;&sup0;</code>), <strong>Bonsai</strong> (<code>valargroup/bonsai</code> <code>0.4.0-rc.2</code> Regular, <code>7,812 B</code> sig, <code>40 B</code> pk, <code>q &le; 2&sup2;&sup1;</code>), and <strong>leanSPHINCS</strong> (<code>symbolicsoft/leansphincs-rs</code> <code>0.1.0</code> implementing <code>ethereum/lean-sphincs</code>, <code>5,646 B</code> sig, <code>36 B</code> pk, single-core <code>Profile::Standard</code> <code>q &le; 340,000</code>). Cortex-M55 (400 MHz Helium) and Cortex-M33 (100 MHz) show calibrated cycle estimates and <code>pqm4</code> STM32F407 hardware measurements scaled to 100 MHz. Public key size is listed for reference and is not one of the three plotted Pareto axes.
     </p>
   </section>
 </main>
@@ -326,7 +326,7 @@ const PLATFORMS = [
     "label": "Apple M6 \u00b7 64 B",
     "signLabel": "Sign time (64 B)",
     "verifyLabel": "Verify time (64 B)",
-    "note": "Apple M6 single-core native medians (bench-sigs 2026-12-11-blincs-128-0180)"
+    "note": "Apple M6 single-core native medians (bench-sigs 2026-12-11-blincs-128-wave2)"
   },
   {
     "id": "m6_1m",
@@ -377,23 +377,23 @@ const SCHEMES = [
     "pk": 48,
     "m": {
       "m6_64": {
-        "sign": 1625.816,
-        "verify": 9.068,
+        "sign": 1672.229,
+        "verify": 9.002,
         "approx": false
       },
       "m6_1m": {
-        "sign": 1625.816,
-        "verify": 147.708,
+        "sign": 1672.229,
+        "verify": 147.675,
         "approx": false
       },
       "zen5_64": {
-        "sign": 674.279,
-        "verify": 4.909,
+        "sign": 672.48,
+        "verify": 4.884,
         "approx": false
       },
       "m4_64": {
-        "sign": 1921.44,
-        "verify": 10.36,
+        "sign": 1965.033,
+        "verify": 10.132,
         "approx": false
       },
       "m55_64": {

@@ -5,8 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
-blincs = { git = "https://github.com/servil-software-factory/blincs", rev = "99b5a194039ebf5abdb48a085d5bd97db8f2b6a5" }
-blincs-verify = { git = "https://github.com/servil-software-factory/blincs", rev = "99b5a194039ebf5abdb48a085d5bd97db8f2b6a5" }
+blincs = { git = "https://github.com/servil-software-factory/blincs", rev = "90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61" }
+blincs-verify = { git = "https://github.com/servil-software-factory/blincs", rev = "90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61" }
 zpq-blake2-160 = { git = "https://github.com/valargroup/bonsai", rev = "8b4c6d7087b2683f7feca6bfa0b8f242496d946d", default-features = false, features = ["sign"] }
 # leanSPHINCS as ethereum/lean-sphincs specifies it (36 B PK, 5,646 B sig, [5,5,18] HT, 16x2^10 FORS, WOTS+C 36x16 sum 340).
 # default-features = false, features = ["signing"] disables parallel keygen: strictly single-core, like every contender.
@@ -18,8 +18,12 @@ ring = "=0.17.14"
 # RSA-2048 comes from OpenSSL, which generates keys as well as signing with them; built from source so every host runs one version.
 openssl = { version = "=0.10.82", features = ["vendored"] }
 secp256k1 = { version = "=0.33.1", default-features = false, features = ["std"] }
-clocks = { git = "https://github.com/servil-software-factory/bench-hashes", rev = "523e5c96126cf9cc2767e50095bf9e2abbf27abf" }
+clocks = { git = "https://github.com/servil-software-factory/bench-hashes", rev = "f82ee476c718abcb98673fef79f675b343823a39" }
 verified-garbage = { git = "https://github.com/pyca/verified-garbage", rev = "ca960e35dc7d360654daab8d593d1396a9f6dfcb" }
+
+[patch.crates-io]
+blake3-servil-core = { git = "https://github.com/servil-software-factory/BLAKE3", rev = "3094a39af681f1f2de1f02090132260d87761eea" }
+blake3-servil-version = { git = "https://github.com/servil-software-factory/BLAKE3", rev = "3094a39af681f1f2de1f02090132260d87761eea" }
 
 [build-dependencies]
 cc = "1"

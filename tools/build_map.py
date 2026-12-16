@@ -40,6 +40,11 @@ HOST_META = {
         "arch": "Zen 3 · AVX2 + AES-NI",
         "kind": "Server",
     },
+    "x86-zeus-win11": {
+        "short": "Ryzen 9 3900X (Win11)",
+        "arch": "Zen 2 · AVX2 + AES-NI · Windows 11",
+        "kind": "Desktop",
+    },
     "arm-vm": {
         "short": "AmpereOne (VM)",
         "arch": "ARM64 · NEON + Crypto (Linux VM)",

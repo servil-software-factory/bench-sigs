@@ -36,23 +36,21 @@ dependencies = [
 
 [[package]]
 name = "blake3-servil-core"
-version = "0.18.0+249db98d58603a4dd4e2f33f02d417cdcc8dcf73"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7df1b36093f339a3b9b84d2c80c0470e4beb51fc22e0761f6b91856eecc2df3e"
+version = "0.19.0+dev"
+source = "git+https://github.com/servil-software-factory/BLAKE3?rev=3094a39af681f1f2de1f02090132260d87761eea#3094a39af681f1f2de1f02090132260d87761eea"
 dependencies = [
  "blake3-servil-version",
 ]
 
 [[package]]
 name = "blake3-servil-version"
-version = "0.18.0+249db98d58603a4dd4e2f33f02d417cdcc8dcf73"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf4f283a1b8ed1a8a62ae5b5aaeb7faaae5d79a70c78b6a5c8e49d6394bc88f3"
+version = "0.19.0+dev"
+source = "git+https://github.com/servil-software-factory/BLAKE3?rev=3094a39af681f1f2de1f02090132260d87761eea#3094a39af681f1f2de1f02090132260d87761eea"
 
 [[package]]
 name = "blincs"
 version = "0.1.0"
-source = "git+https://github.com/servil-software-factory/blincs?rev=99b5a194039ebf5abdb48a085d5bd97db8f2b6a5#99b5a194039ebf5abdb48a085d5bd97db8f2b6a5"
+source = "git+https://github.com/servil-software-factory/blincs?rev=90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61#90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61"
 dependencies = [
  "blake3-servil-core",
 ]
@@ -60,7 +58,7 @@ dependencies = [
 [[package]]
 name = "blincs-verify"
 version = "0.1.0"
-source = "git+https://github.com/servil-software-factory/blincs?rev=99b5a194039ebf5abdb48a085d5bd97db8f2b6a5#99b5a194039ebf5abdb48a085d5bd97db8f2b6a5"
+source = "git+https://github.com/servil-software-factory/blincs?rev=90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61#90661fbfb49c5dcf7c316b9005d6ae8cea8aaf61"
 dependencies = [
  "blake3-servil-core",
 ]
@@ -93,7 +91,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "clocks"
 version = "0.1.0"
-source = "git+https://github.com/servil-software-factory/bench-hashes?rev=523e5c96126cf9cc2767e50095bf9e2abbf27abf#523e5c96126cf9cc2767e50095bf9e2abbf27abf"
+source = "git+https://github.com/servil-software-factory/bench-hashes?rev=f82ee476c718abcb98673fef79f675b343823a39#f82ee476c718abcb98673fef79f675b343823a39"
 
 [[package]]
 name = "crunchy"

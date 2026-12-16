@@ -1,3 +1,30 @@
+#ifdef _WIN32
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cassert>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <malloc.h>
+#include <memory>
+#include <span>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <vector>
+using ssize_t = ptrdiff_t;
+static inline void* bench_win_aligned_alloc(size_t alignment, size_t size) {
+    return _aligned_malloc(size, alignment);
+}
+namespace std {
+using ::_aligned_free;
+}
+#define aligned_alloc bench_win_aligned_alloc
+#define free _aligned_free
+#endif
+
 #include "faest.hpp"
 #include "faest.inc"
 #include "faest_keys.inc"
@@ -11,6 +38,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+
+#ifdef _WIN32
+#include "aes.cpp"
+#endif
 
 using P = faest::v3::faest_em_128_s;
 

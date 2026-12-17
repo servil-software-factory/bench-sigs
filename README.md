@@ -2,8 +2,8 @@
 
 Single-core benchmark suite, interactive trade-off map, and printable PDF report comparing modern post-quantum signature schemes across **7 desktop, server, and ARM64 hosts** plus **ARM Cortex-M4F / M33 and Cortex-M55 (Helium MVE)** microcontrollers — giving **signature and verifying-key wire size** equal first-class weight alongside speed.
 
-- **Live interactive map:** **[https://devonjonte.github.io/bench-sigs/](https://devonjonte.github.io/bench-sigs/)**
-- **Printable PDF report (with full BLAKE3 provenance appendix):** **[https://devonjonte.github.io/bench-sigs/bench-sigs-report.pdf](https://devonjonte.github.io/bench-sigs/bench-sigs-report.pdf)**
+- **Live interactive map:** **[https://servil-software-factory.github.io/bench-sigs/](https://servil-software-factory.github.io/bench-sigs/)**
+- **Printable PDF report (with full BLAKE3 provenance appendix):** **[https://servil-software-factory.github.io/bench-sigs/bench-sigs-report.pdf](https://servil-software-factory.github.io/bench-sigs/bench-sigs-report.pdf)**
 - Built on [`servil-software-factory/bench-hashes`](https://github.com/servil-software-factory/bench-hashes)'s `clocks` crate (raw monotonic wall clock, core cycles, instructions, cache misses, clock speed, and quiet-host load gating).
 
 ## Contenders (10 modern schemes)
@@ -162,7 +162,7 @@ Measured across **6 quiet bare-metal hosts** (2 Apple Silicon Macs on AC power w
 
 ## ARM Cortex-M Comparison (Pre-Helium M4F/M33 & Cortex-M55 Helium MVE)
 
-Full interactive comparison in Section 6 of the [live map](https://devonjonte.github.io/bench-sigs/) and [PDF report](https://devonjonte.github.io/bench-sigs/bench-sigs-report.pdf):
+Full interactive comparison in Section 6 of the [live map](https://servil-software-factory.github.io/bench-sigs/) and [PDF report](https://servil-software-factory.github.io/bench-sigs/bench-sigs-report.pdf):
 - **Direct hardware ground truth (`mupq/pqm4` STM32F407VG @ 168 MHz):** `ML-DSA-44`, `FN-DSA-512`, `SLH-DSA-128s`, `SLH-DSA-128f`.
 - **Z3-proved & QEMU-verified Thumb-2 scalar kernels (`blake3-servil-core`):** `BLINCS` (`PID = 0x67`, `893.9` mean single-block compressions for Verify, `195,377` Sign, `1,253,376` KeyGen) brings pre-Helium Cortex-M4/M33 Verify to **`731k` cycles (`4.35 ms` @ 168 MHz — `1.95× (faster)` than `pqm4` `ML-DSA-44`, `45× (faster)` than `pqm4` `SLH-DSA-128s`)**, Sign to **`153.2M` cycles (`0.91 s` @ 168 MHz / `1.53 s` @ 100 MHz)**, and full KeyGen to **`970.7M` cycles (`5.78 s` @ 168 MHz / `9.71 s` @ 100 MHz — over `11× (faster)` than `0x63`)**.
 - **Bare-metal `thumbv8m.main-none-eabihf` linked ELFs (`-C opt-level=s`, LTO, zero heap, zero ROM tables, `0 B` data, `4 B` bss):** `BLINCS` `blincs-verify::verify` full linked ELF is **35.9 KiB M33 / 70.3 KiB M55** (incl. `blake3-servil-core` asm & self-test, `5.9 KiB` M55 peak stack), `verify_streaming` is **39.1 KiB M33 / 73.4 KiB M55** (interleaved forward pass), `#![no_std]` `CompactSignet` KeyGen ELF is **34.6 KiB M33 / 68.9 KiB M55** (`4 KiB` Flash cache), and Sign ELF is **52.9 KiB M33 / 87.2 KiB M55**.
@@ -171,7 +171,7 @@ Full interactive comparison in Section 6 of the [live map](https://devonjonte.gi
 ## Reproducing
 
 ```sh
-git clone https://github.com/devonjonte/bench-sigs.git && cd bench-sigs
+git clone https://github.com/servil-software-factory/bench-sigs.git && cd bench-sigs
 sh tools/fetch_deps.sh
 BENCH_SIGS_DEPS="$PWD/deps" cargo build --release --locked
 ./target/release/bench-sigs --self-test

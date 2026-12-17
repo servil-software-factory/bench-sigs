@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  perf-views-sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - name: Run sync_perf_views.py self-test
+        run: python3 tools/sync_perf_views.py --self-test
+      - name: Verify published metrics.json, README table, pareto-3way.html, and checksums match raw TSVs
+        run: |
+          set -euo pipefail
+          RESULTS_DIR=$(python3 -c 'import json; print(json.load(open("docs/metrics.json"))["results_dir"])')
+          echo "Active canonical dataset: results/${RESULTS_DIR}"
+          python3 tools/sync_perf_views.py --results "results/${RESULTS_DIR}" --repo . --check
+          (cd "results/${RESULTS_DIR}" && sha256sum -c SHA256SUMS)

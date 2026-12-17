@@ -3,7 +3,7 @@
 
 Reads one canonical `results/<run>/raw/*.tsv` directory, writes `docs/metrics.json`
 (single machine-readable source of truth), and deterministically syncs or checks:
-  - `docs/pareto-3way.html` (and `docs/preview-pareto-3way.html` if present)
+  - `docs/pareto-3way.html`
   - `README.md` (between `<!-- BEGIN:CANONICAL_7HOST_TABLE -->` markers)
   - optional `--blincs-paper PATH` (`docs/index.html`: SCHEMES JSON, table, prose)
 
@@ -359,10 +359,15 @@ def main(argv: list[str] | None = None) -> int:
 
     apply_or_check(metrics_path, metrics_text, ignore_generated_ts=True)
 
-    for rel in ("docs/pareto-3way.html", "docs/preview-pareto-3way.html"):
+    for rel in ("docs/pareto-3way.html",):
         p = args.repo / rel
         if p.exists():
             apply_or_check(p, patch_pareto_html(p.read_text(encoding="utf-8"), metrics))
+
+    preview_files = sorted((args.repo / "docs").glob("preview-*.html"))
+    if preview_files:
+        for pf in preview_files:
+            drifted.append(f"{pf} (scratch preview HTML must not live in docs/)")
 
     readme_p = args.repo / "README.md"
     if readme_p.exists():

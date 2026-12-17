@@ -520,9 +520,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "uov-signatures"
-version = "0.9.0"
+version = "0.9.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b02207d444a731ab59635c3717b2b6e4a7f3acd67ee0301d913d901aef5f422f"
+checksum = "f9fe41f88b62f252269b59346f996b57f86ae3609a4e0e6d8ee74539f5da8db2"
 dependencies = [
  "aes",
  "ct-codecs",

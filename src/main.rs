@@ -280,15 +280,15 @@ impl Contender {
             ),
             Self::UovIs => (
                 "https://github.com/jedisct1/rust-uov",
-                "uov-signatures 0.9.0 (OV(16,160,64)-classic; .crate SHA-256 b02207d444a731ab59635c3717b2b6e4a7f3acd67ee0301d913d901aef5f422f)",
-                "77f4b6a73f6b0468a52ccb29d0a4712dc82a7126",
-                "94acb7c2981c7d7c8f82cba38edb990d615c0a0d6aba82812382117999fed9bf",
+                "uov-signatures 0.9.7 (OV(16,160,64)-classic; .crate SHA-256 f9fe41f88b62f252269b59346f996b57f86ae3609a4e0e6d8ee74539f5da8db2)",
+                "6ac149a6c2fe619b8b3a0fc7845dda4ea78a5888",
+                "f5f39c2c8637afeb8896570d27ff9931ab695c5b4cedd7528da4939e9b01479b",
             ),
             Self::UovIp => (
                 "https://github.com/jedisct1/rust-uov",
-                "uov-signatures 0.9.0 (OV(256,119,45)-classic; .crate SHA-256 b02207d444a731ab59635c3717b2b6e4a7f3acd67ee0301d913d901aef5f422f)",
-                "77f4b6a73f6b0468a52ccb29d0a4712dc82a7126",
-                "94acb7c2981c7d7c8f82cba38edb990d615c0a0d6aba82812382117999fed9bf",
+                "uov-signatures 0.9.7 (OV(256,119,45)-classic; .crate SHA-256 f9fe41f88b62f252269b59346f996b57f86ae3609a4e0e6d8ee74539f5da8db2)",
+                "6ac149a6c2fe619b8b3a0fc7845dda4ea78a5888",
+                "f5f39c2c8637afeb8896570d27ff9931ab695c5b4cedd7528da4939e9b01479b",
             ),
             Self::SlhDsaSha2_128s | Self::SlhDsaSha2_128f => (
                 "https://github.com/sphincs/sphincsplus",
@@ -847,7 +847,7 @@ fn self_test_all() {
         );
     }
 
-    // 3c. UOV-Is & UOV-Ip (jedisct1/rust-uov, uov-signatures 0.9.0)
+    // 3c. UOV-Is & UOV-Ip (jedisct1/rust-uov, uov-signatures 0.9.7)
     for (c, params) in [(Contender::UovIs, &UOV_IS), (Contender::UovIp, &UOV_IP)] {
         let (pk_b, sk_b, sig_b) = c.sizes();
         let (pk, sk) = params.keypair_from_seed(&seed);

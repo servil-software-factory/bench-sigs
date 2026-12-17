@@ -722,6 +722,76 @@ h3 { font-size: 13px; margin: 0 0 8px; color: var(--ink2); font-weight: 600; }
 .symbol-legend .leg-sym { color: var(--muted); font-size: 11.5px; }
 .symbol-legend.compact { padding: 7px 11px; margin: 0 0 10px; font-size: 12px; background: #fafaf9; }
 
+/* Promoted 2-way + 3-way Pareto explorer */
+.pareto-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 14px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.pareto-head h2 { margin: 0; border-bottom: none; padding-bottom: 0; }
+.mode-switch {
+  display: inline-flex; background: #f3f4f6; border: 1px solid #d1d5db;
+  border-radius: 9px; padding: 2px; gap: 2px;
+}
+.mode-btn {
+  font: 12px inherit; border: none; background: transparent; color: var(--ink2);
+  padding: 5px 11px; border-radius: 7px; cursor: pointer; font-weight: 500;
+  transition: background .12s, color .12s;
+}
+.mode-btn:hover { color: var(--ink); }
+.mode-btn.active {
+  background: #fff; color: var(--accent); font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.pareto-bridge {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 8px 13px; margin: 0 0 10px;
+  background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px;
+  font-size: 12.5px; color: var(--ink2);
+}
+.pareto-bridge button {
+  font: 12px inherit; font-weight: 600; color: #fff; background: #4f46e5;
+  border: none; border-radius: 7px; padding: 5px 11px; cursor: pointer; white-space: nowrap;
+}
+.pareto-bridge button:hover { background: #4338ca; }
+.p3-guide {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  padding: 10px 13px; margin: 0 0 10px;
+  background: #faf9f5; border: 1px solid #e6e3da; border-radius: 8px;
+  font-size: 12px; color: var(--ink2); line-height: 1.45;
+}
+@media (max-width: 860px) { .p3-guide { grid-template-columns: 1fr; } }
+.p3-guide strong { color: var(--ink); }
+.p3-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; margin: 0 0 10px;
+}
+.p3-grid { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; align-items: start; }
+@media (max-width: 980px) { .p3-grid { grid-template-columns: 1fr; } }
+.p3-stage { background: #faf9f5; border: 1px solid #e6e3da; border-radius: 10px; padding: 8px 10px 4px; }
+.p3-rail { display: flex; flex-direction: column; gap: 10px; }
+.p3-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; font-size: 12px; color: var(--ink2); }
+.p3-card h3 { margin: 0 0 4px; font-size: 14px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.p3-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+.p3-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.p3-metric { background: #fafaf9; border: 1px solid #ecebe6; border-radius: 6px; padding: 5px 7px; }
+.p3-metric .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.p3-metric .v { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+.p3-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.p3-chip { font: 11.5px inherit; font-weight: 600; border: 1px solid #d1d5db; background: #fff; color: var(--ink); border-radius: 12px; padding: 2px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.p3-chip:hover { border-color: #4f46e5; background: #eef2ff; }
+.p3-chip.blincs { border-color: #1e40af; background: #eff6ff; color: #1e40af; }
+.p3-badge-opt { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 9px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.p3-badge-dom { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 9px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.p3-dom-list { margin: 4px 0 0; padding-left: 16px; font-size: 11.5px; line-height: 1.5; }
+.p3-opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; color: var(--ink2); }
+.p3-opts label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.p3-plane-tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; fill: #78716c; }
+.p3-tick { font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
+.p3-axis-title { font-size: 11px; font-weight: 600; fill: #374151; }
+.p3-lbl { font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.p3-lbl-wing { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; paint-order: stroke; stroke: #faf9f5; stroke-width: 3.2px; stroke-linejoin: round; pointer-events: none; }
+.p3-node { cursor: pointer; }
+
 /* Cards & layout grids */
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } body { padding: 14px; } }
@@ -897,26 +967,78 @@ footer.appendix code { font-size: 10.5px; word-break: break-all; }
   </div>
 </div>
 
-<h2>2. Size × Speed trade-off explorer (Pareto frontier)</h2>
-<p class="sub" style="margin-bottom:8px">
-  Bottom-left is smaller and faster. Toggle <b>Signature only</b> vs <b>Verifying key + Signature</b> in the sticky bar to see how ML-DSA-44's 1,312 B public key shifts the total wire comparison. Hover any point for cycles, IPC, and assumptions.
-  &nbsp;<a href="./pareto-3way.html" style="font-weight:600;color:#4f46e5;text-decoration:underline">Open interactive 3-way Pareto frontier (Sign × Verify × Sig Size) →</a>
-</p>
-<div class="symbol-legend compact" id="pareto-legend" aria-hidden="true"></div>
-<div class="two-col">
-  <div class="panel">
-    <div class="panel-head">
-      <h3>Wire size vs. Verify time (64 B, both axes logarithmic)</h3>
-      <span class="panel-note">Lower &amp; left = better</span>
-    </div>
-    <div id="pareto-verify"></div>
+<div class="pareto-head" id="pareto">
+  <h2>2. Size × Speed trade-off explorer (Pareto frontier)</h2>
+  <div class="mode-switch" role="group" aria-label="Pareto view mode">
+    <button type="button" class="mode-btn active" id="btn-pareto-2way">2-way views (quick read)</button>
+    <button type="button" class="mode-btn" id="btn-pareto-3way">3-way unfolded frontier (Sign × Verify × Wire)</button>
   </div>
-  <div class="panel">
-    <div class="panel-head">
-      <h3>Wire size vs. Sign time (64 B, both axes logarithmic)</h3>
-      <span class="panel-note">Lower &amp; left = better</span>
+</div>
+
+<div id="pareto-2way-wrap">
+  <div class="pareto-bridge">
+    <span>
+      <b>Start here:</b> two familiar 2D scatter plots (bottom-left is smaller &amp; faster). Because any 2D chart hides the third dimension (e.g., fast verify with slow sign, or tiny signature with huge public key), switch to the unfolded 3-way view to inspect <b>Sign, Verify, and Wire size</b> simultaneously.
+    </span>
+    <button type="button" id="btn-bridge-3way">Explore 3-way unfolded frontier →</button>
+  </div>
+  <div class="symbol-legend compact" id="pareto-legend" aria-hidden="true"></div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Wire size vs. Verify time (64 B, both axes logarithmic)</h3>
+        <span class="panel-note">Lower &amp; left = better</span>
+      </div>
+      <div id="pareto-verify"></div>
     </div>
-    <div id="pareto-sign"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Wire size vs. Sign time (64 B, both axes logarithmic)</h3>
+        <span class="panel-note">Lower &amp; left = better</span>
+      </div>
+      <div id="pareto-sign"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pareto-3way-wrap" style="display:none">
+  <div class="p3-guide">
+    <div><b>① Three 2D charts hinged at one ideal hub:</b> <code>SIGN × VERIFY</code> (top-right), <code>WIRE × VERIFY</code> (top-left), and <code>SIGN × WIRE</code> (bottom-right). Closer to the center dot (<code>ideal ↗</code>) is better on all 3 axes.</div>
+    <div><b>② Follow the dashed Monge loop:</b> hover or click any scheme to trace that <em>same</em> scheme across all 3 planes — horizontal shares Verify, vertical shares Sign, and the 90° arc folds Wire size around the origin.</div>
+    <div><b>③ Filled vs. hollow:</b> <b>filled</b> = 3-way Pareto-optimal (no active scheme beats it on all 3 axes); <b>hollow</b> = strictly dominated on all 3 axes (click it to inspect every dominator).</div>
+  </div>
+  <div class="p3-toolbar">
+    <div class="bar-group">
+      <span class="bar-label">Message</span>
+      <span id="p3-msg-pills"></span>
+      <span class="bar-label" style="margin-left:8px">Scope</span>
+      <button type="button" class="pill pill-preset" id="p3-scope-pq">PQ only</button>
+      <button type="button" class="pill pill-preset" id="p3-scope-hash">Hash-only PQ</button>
+      <button type="button" class="pill pill-preset" id="p3-scope-def">Default</button>
+    </div>
+    <div class="p3-opts">
+      <label><input type="checkbox" id="p3-steps" checked> 2D step frontiers</label>
+      <label><input type="checkbox" id="p3-loop" checked> Monge fold loop</label>
+      <span class="panel-note" id="p3-host-note"></span>
+    </div>
+  </div>
+  <div class="p3-grid">
+    <div class="p3-stage">
+      <svg id="pareto-3way-svg" viewBox="0 0 920 614" width="100%" style="display:block" role="img" aria-label="Unfolded three-plane orthographic Pareto net of Sign time, Verify time, and Wire size"></svg>
+    </div>
+    <aside class="p3-rail">
+      <div class="p3-card" id="p3-frontier-card"></div>
+      <div class="p3-card" id="p3-inspector"></div>
+      <div class="p3-card">
+        <div class="p3-label">Legend &amp; tips</div>
+        <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px">
+          <span><b>Filled mark</b> = 3-way Pareto-optimal (undominated in active set)</span>
+          <span><b>Hollow mark</b> = strictly dominated on Sign, Verify &amp; Wire</span>
+          <span><b>Dashed loop</b> = one scheme traced across all 3 hinged planes</span>
+          <span style="color:var(--muted)">Uses the sticky top bar for Host (all 7), Sig-only vs. VK+Sig, and contender toggles. Hover to trace · click to pin.</span>
+        </div>
+      </div>
+    </aside>
   </div>
 </div>
 
@@ -1035,6 +1157,12 @@ let state = {
   openCard: null,
   matrixWl: "verify|64 B",
   cmTarget: "m4",
+  paretoMode: (new URLSearchParams(window.location.search).get("view") === "3way") ? "3way" : "2way",
+  p3Msg: "64 B",
+  p3Steps: true,
+  p3Loop: true,
+  p3Hover: null,
+  p3Pin: null,
 };
 
 function fmtTime(ns) {
@@ -1558,6 +1686,376 @@ function renderPareto(containerId, workload) {
   });
 }
 
+function setParetoMode(mode) {
+  state.paretoMode = mode === "3way" ? "3way" : "2way";
+  const is3 = state.paretoMode === "3way";
+  document.getElementById("btn-pareto-2way").classList.toggle("active", !is3);
+  document.getElementById("btn-pareto-3way").classList.toggle("active", is3);
+  document.getElementById("pareto-2way-wrap").style.display = is3 ? "none" : "";
+  document.getElementById("pareto-3way-wrap").style.display = is3 ? "" : "none";
+  if (is3) {
+    renderPareto3Way();
+  } else {
+    renderPareto("pareto-verify", "verify");
+    renderPareto("pareto-sign", "sign");
+  }
+}
+
+function renderPareto3Way() {
+  const hostMeta = REPORT.hosts[state.host].meta;
+  const msg = state.p3Msg;
+  document.getElementById("p3-host-note").textContent = `${hostMeta.short} · ${msg} · ${wireLabel()}`;
+
+  const msgEl = document.getElementById("p3-msg-pills");
+  msgEl.innerHTML = MSG_POINTS.map(pt =>
+    `<button type="button" class="pill ${state.p3Msg === pt ? "active" : ""}" data-p3msg="${pt}">${pt}</button>`
+  ).join(" ");
+  msgEl.querySelectorAll("button").forEach(b => {
+    b.onclick = () => { state.p3Msg = b.dataset.p3msg; renderPareto3Way(); };
+  });
+
+  const cs = activeContenders();
+  const items = cs.map(ck => {
+    const sg = cell(state.host, "sign", msg, ck);
+    const vg = cell(state.host, "verify", msg, ck);
+    const w = wireVal(ck);
+    if (!sg || !vg || !(sg.median_ns > 0) || !(vg.median_ns > 0) || !(w > 0)) return null;
+    return { ck, info: REPORT.contenders[ck], sign: sg.median_ns, verify: vg.median_ns, wire: w };
+  }).filter(Boolean);
+
+  const svgEl = document.getElementById("pareto-3way-svg");
+  const insp = document.getElementById("p3-inspector");
+  if (!items.length) {
+    svgEl.innerHTML = "";
+    insp.innerHTML = `<div class="p3-label">3-way frontier</div><p style="margin:0;color:var(--muted)">Enable at least one contender in the top bar.</p>`;
+    return;
+  }
+
+  const domBy = {}, doms = {}, isFront = {};
+  for (const a of items) { domBy[a.ck] = []; doms[a.ck] = []; }
+  for (const a of items) {
+    for (const b of items) {
+      if (a.ck === b.ck) continue;
+      if (a.sign <= b.sign && a.verify <= b.verify && a.wire <= b.wire &&
+          (a.sign < b.sign || a.verify < b.verify || a.wire < b.wire)) {
+        doms[a.ck].push(b);
+        domBy[b.ck].push(a);
+      }
+    }
+  }
+  const frontier = items.filter(a => (isFront[a.ck] = domBy[a.ck].length === 0));
+  const focusCk = state.p3Hover || state.p3Pin;
+  const focus = items.find(a => a.ck === focusCk) || null;
+
+  const G = { Q2_L: 78, OX: 318, Q1_R: 896, Q1_T: 32, OY: 344, SIZE_ARM: 224 };
+  G.Q4_B = G.OY + G.SIZE_ARM;
+  const padDom = (vals, loF, hiF) => {
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    return lo === hi ? [lo * 0.5, hi * 2.0] : [lo * loF, hi * hiF];
+  };
+  const dom = {
+    sign:   padDom(items.map(x => x.sign),   0.48, 2.0),
+    verify: padDom(items.map(x => x.verify), 0.48, 2.0),
+    wire:   padDom(items.map(x => x.wire),   0.52, 1.85),
+  };
+  const ln = (v, [a, b]) => (Math.log10(Math.max(v, 1e-3)) - Math.log10(Math.max(a, 1e-3))) / Math.max(Math.log10(b) - Math.log10(a), 0.01);
+  const signW = G.Q1_R - G.OX, verH = G.OY - G.Q1_T;
+  const sc = {
+    xSign: v => G.OX + ln(v, dom.sign) * signW,
+    yVer:  v => G.OY - ln(v, dom.verify) * verH,
+    xWire: v => G.OX - ln(v, dom.wire) * G.SIZE_ARM,
+    yWire: v => G.OY + ln(v, dom.wire) * G.SIZE_ARM,
+    rWire: v => ln(v, dom.wire) * G.SIZE_ARM,
+  };
+  const coords = {};
+  for (const a of items) {
+    coords[a.ck] = {
+      x1: sc.xSign(a.sign), y1: sc.yVer(a.verify),
+      x2: sc.xWire(a.wire), y2: sc.yVer(a.verify),
+      x4: sc.xSign(a.sign), y4: sc.yWire(a.wire),
+      rZ: sc.rWire(a.wire),
+    };
+  }
+
+  const decTimeNs = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
+  const allTimeNs = [1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 1e9, 3e9];
+  const niceTicks = ([lo, hi], pri, fb) => {
+    const t = pri.filter(v => v >= lo * 1.05 && v <= hi * 0.95);
+    return t.length >= 3 ? t : fb.filter(v => v >= lo * 1.05 && v <= hi * 0.95);
+  };
+  const fmtTickB = b => b >= 1048576 ? (b / 1048576) + " MiB" : b >= 1024 ? (b / 1024) + " KiB" : b + " B";
+  const sTicks = niceTicks(dom.sign, decTimeNs, allTimeNs);
+  const vTicks = niceTicks(dom.verify, decTimeNs, allTimeNs);
+  const wTicks = niceTicks(dom.wire, [64, 256, 1024, 4096, 16384, 65536, 262144], [64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288]);
+
+  const pareto2D = (arr, getU, getV) => {
+    const sorted = [...arr].sort((a, b) => getU(a) - getU(b) || getV(a) - getV(b));
+    const out = []; let bestV = Infinity;
+    for (const it of sorted) { const v = getV(it); if (v < bestV) { out.push(it); bestV = v; } }
+    return out;
+  };
+  const fmtRatio = (a, b) => {
+    const r = b / a;
+    if (r >= 100) return Math.round(r) + "×";
+    if (r >= 10) return r.toFixed(1) + "×";
+    return r.toFixed(2) + "×";
+  };
+
+  let out = `<defs>
+    <marker id="p3-arr-win" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.2 L 7 4 L 1 6.8 z" fill="#1e40af"/>
+    </marker>
+    <marker id="p3-arr-dom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.2 L 7 4 L 1 6.8 z" fill="#b45309"/>
+    </marker>
+  </defs>`;
+
+  out += `<rect x="${G.OX}" y="${G.Q1_T}" width="${G.Q1_R - G.OX}" height="${G.OY - G.Q1_T}" fill="#ffffff" stroke="#e5e2d8" stroke-width="0.9"/>`;
+  out += `<rect x="${G.Q2_L}" y="${G.Q1_T}" width="${G.SIZE_ARM}" height="${G.OY - G.Q1_T}" fill="#f7f6f1" stroke="#e5e2d8" stroke-width="0.9"/>`;
+  out += `<rect x="${G.OX}" y="${G.OY}" width="${G.Q1_R - G.OX}" height="${G.SIZE_ARM}" fill="#f7f6f1" stroke="#e5e2d8" stroke-width="0.9"/>`;
+
+  for (const t of sTicks) {
+    const x = sc.xSign(t);
+    out += `<line x1="${x.toFixed(1)}" y1="${G.Q1_T}" x2="${x.toFixed(1)}" y2="${G.Q4_B}" stroke="#eceae3" stroke-width="0.8"/>`;
+    out += `<text x="${x.toFixed(1)}" y="${G.Q4_B + 15}" text-anchor="middle" class="p3-tick">${fmtTime(t)}</text>`;
+  }
+  for (const t of vTicks) {
+    const y = sc.yVer(t);
+    out += `<line x1="${G.Q2_L}" y1="${y.toFixed(1)}" x2="${G.Q1_R}" y2="${y.toFixed(1)}" stroke="#eceae3" stroke-width="0.8"/>`;
+    out += `<text x="${G.Q2_L - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="p3-tick">${fmtTime(t)}</text>`;
+  }
+  let lastArcR = -99;
+  for (const t of wTicks) {
+    const x2 = sc.xWire(t), y4 = sc.yWire(t), r = sc.rWire(t);
+    out += `<line x1="${x2.toFixed(1)}" y1="${G.Q1_T}" x2="${x2.toFixed(1)}" y2="${G.OY}" stroke="#eceae3" stroke-width="0.8"/>`;
+    out += `<line x1="${G.OX}" y1="${y4.toFixed(1)}" x2="${G.Q1_R}" y2="${y4.toFixed(1)}" stroke="#eceae3" stroke-width="0.8"/>`;
+    if (r > 32 && r < G.SIZE_ARM - 4 && r - lastArcR > 34) {
+      lastArcR = r;
+      out += `<path d="M ${x2.toFixed(1)} ${G.OY} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 ${G.OX} ${y4.toFixed(1)}" fill="none" stroke="#dedbd0" stroke-width="0.9"/>`;
+      const lx = G.OX - r * Math.SQRT1_2, ly = G.OY + r * Math.SQRT1_2;
+      out += `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" class="p3-tick" style="paint-order:stroke;stroke:#faf9f5;stroke-width:3px">${fmtTickB(t)}</text>`;
+    }
+  }
+
+  if (focus) {
+    const c = coords[focus.ck];
+    const fill = focus.ck === "blincs_128" ? "rgba(30,64,175,0.06)" : "rgba(24,24,27,0.045)";
+    const strk = focus.ck === "blincs_128" ? "rgba(30,64,175,0.28)" : "rgba(24,24,27,0.22)";
+    out += `<rect x="${c.x1.toFixed(1)}" y="${G.Q1_T}" width="${(G.Q1_R - c.x1).toFixed(1)}" height="${(c.y1 - G.Q1_T).toFixed(1)}" fill="${fill}" stroke="${strk}" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+    out += `<rect x="${G.Q2_L}" y="${G.Q1_T}" width="${(c.x2 - G.Q2_L).toFixed(1)}" height="${(c.y2 - G.Q1_T).toFixed(1)}" fill="${fill}" stroke="${strk}" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+    out += `<rect x="${c.x4.toFixed(1)}" y="${c.y4.toFixed(1)}" width="${(G.Q1_R - c.x4).toFixed(1)}" height="${(G.Q4_B - c.y4).toFixed(1)}" fill="${fill}" stroke="${strk}" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+  }
+
+  if (state.p3Steps && items.length >= 2) {
+    const f1 = pareto2D(items, a => a.sign, a => a.verify);
+    if (f1.length >= 2) {
+      let d = `M ${coords[f1[0].ck].x1.toFixed(1)} ${G.Q1_T} L ${coords[f1[0].ck].x1.toFixed(1)} ${coords[f1[0].ck].y1.toFixed(1)}`;
+      for (let i = 1; i < f1.length; i++) d += ` L ${coords[f1[i].ck].x1.toFixed(1)} ${coords[f1[i-1].ck].y1.toFixed(1)} L ${coords[f1[i].ck].x1.toFixed(1)} ${coords[f1[i].ck].y1.toFixed(1)}`;
+      d += ` L ${G.Q1_R} ${coords[f1[f1.length-1].ck].y1.toFixed(1)}`;
+      out += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="1.15" stroke-dasharray="4 3" opacity="0.65"/>`;
+    }
+    const f2 = pareto2D(items, a => a.wire, a => a.verify);
+    if (f2.length >= 2) {
+      let d = `M ${coords[f2[0].ck].x2.toFixed(1)} ${G.Q1_T} L ${coords[f2[0].ck].x2.toFixed(1)} ${coords[f2[0].ck].y2.toFixed(1)}`;
+      for (let i = 1; i < f2.length; i++) d += ` L ${coords[f2[i].ck].x2.toFixed(1)} ${coords[f2[i-1].ck].y2.toFixed(1)} L ${coords[f2[i].ck].x2.toFixed(1)} ${coords[f2[i].ck].y2.toFixed(1)}`;
+      d += ` L ${G.Q2_L} ${coords[f2[f2.length-1].ck].y2.toFixed(1)}`;
+      out += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="1.15" stroke-dasharray="4 3" opacity="0.65"/>`;
+    }
+    const f4 = pareto2D(items, a => a.sign, a => a.wire);
+    if (f4.length >= 2) {
+      let d = `M ${coords[f4[0].ck].x4.toFixed(1)} ${G.Q4_B} L ${coords[f4[0].ck].x4.toFixed(1)} ${coords[f4[0].ck].y4.toFixed(1)}`;
+      for (let i = 1; i < f4.length; i++) d += ` L ${coords[f4[i].ck].x4.toFixed(1)} ${coords[f4[i-1].ck].y4.toFixed(1)} L ${coords[f4[i].ck].x4.toFixed(1)} ${coords[f4[i].ck].y4.toFixed(1)}`;
+      d += ` L ${G.Q1_R} ${coords[f4[f4.length-1].ck].y4.toFixed(1)}`;
+      out += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="1.15" stroke-dasharray="4 3" opacity="0.65"/>`;
+    }
+  }
+
+  const loopItem = focus || items.find(a => a.ck === "blincs_128") || frontier[0] || null;
+  if (loopItem && (state.p3Loop || focus)) {
+    const c = coords[loopItem.ck], col = loopItem.info.color;
+    const op = focus ? 0.92 : 0.56, lw = focus ? 1.55 : 1.2;
+    out += `<line x1="${c.x2.toFixed(1)}" y1="${c.y2.toFixed(1)}" x2="${c.x1.toFixed(1)}" y2="${c.y1.toFixed(1)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="4 3" opacity="${op}"/>`;
+    out += `<line x1="${c.x1.toFixed(1)}" y1="${c.y1.toFixed(1)}" x2="${c.x4.toFixed(1)}" y2="${c.y4.toFixed(1)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="4 3" opacity="${op}"/>`;
+    out += `<line x1="${c.x2.toFixed(1)}" y1="${c.y2.toFixed(1)}" x2="${c.x2.toFixed(1)}" y2="${G.OY}" stroke="${col}" stroke-width="${(lw * 0.88).toFixed(2)}" stroke-dasharray="3 3" opacity="${(op * 0.85).toFixed(2)}"/>`;
+    out += `<line x1="${G.OX}" y1="${c.y4.toFixed(1)}" x2="${c.x4.toFixed(1)}" y2="${c.y4.toFixed(1)}" stroke="${col}" stroke-width="${(lw * 0.88).toFixed(2)}" stroke-dasharray="3 3" opacity="${(op * 0.85).toFixed(2)}"/>`;
+    if (c.rZ > 4) {
+      out += `<path d="M ${c.x2.toFixed(1)} ${G.OY} A ${c.rZ.toFixed(1)} ${c.rZ.toFixed(1)} 0 0 0 ${G.OX} ${c.y4.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(lw * 1.1).toFixed(2)}" opacity="${Math.min(1, op + 0.08).toFixed(2)}"/>`;
+    }
+  }
+
+  out += `<line x1="${G.Q2_L}" y1="${G.OY}" x2="${G.Q1_R}" y2="${G.OY}" stroke="#71717a" stroke-width="1.2"/>`;
+  out += `<line x1="${G.OX}" y1="${G.Q1_T}" x2="${G.OX}" y2="${G.Q4_B}" stroke="#71717a" stroke-width="1.2"/>`;
+  out += `<text x="${G.Q1_R - 10}" y="${G.Q1_T + 15}" text-anchor="end" class="p3-plane-tag">SIGN × VERIFY</text>`;
+  out += `<text x="${G.Q2_L + 8}" y="${G.OY - 8}" text-anchor="start" class="p3-plane-tag">WIRE × VERIFY</text>`;
+  out += `<text x="${G.Q1_R - 10}" y="${G.OY + 15}" text-anchor="end" class="p3-plane-tag">SIGN × WIRE</text>`;
+  out += `<text x="${((G.OX + G.Q1_R) / 2).toFixed(1)}" y="${G.Q4_B + 32}" text-anchor="middle" class="p3-axis-title">Sign time (${msg}, log) →</text>`;
+  const verMid = (G.Q1_T + G.OY) / 2;
+  out += `<text x="20" y="${verMid.toFixed(1)}" text-anchor="middle" class="p3-axis-title" transform="rotate(-90 20 ${verMid.toFixed(1)})">Verify time (${msg}, log) ↑</text>`;
+  out += `<text x="${((G.Q2_L + G.OX) / 2).toFixed(1)}" y="${G.Q1_T - 9}" text-anchor="middle" class="p3-axis-title">← ${wireLabel()} (log)</text>`;
+  out += `<text x="${G.Q2_L}" y="${G.Q4_B + 15}" text-anchor="start" style="font-size:10px;fill:#78716c">Arcs fold wire size 90° around hub.</text>`;
+  out += `<circle cx="${G.OX}" cy="${G.OY}" r="5" fill="#ffffff" stroke="#1e40af" stroke-width="1.8"/>`;
+  out += `<circle cx="${G.OX}" cy="${G.OY}" r="2.1" fill="#1e40af"/>`;
+  out += `<text x="${G.OX - 12}" y="${G.OY + 15}" text-anchor="end" style="font-size:10.5px;font-weight:700;fill:#1e40af;paint-order:stroke;stroke:#faf9f5;stroke-width:3px">ideal ↗</text>`;
+
+  if (focus) {
+    const fc = coords[focus.ck];
+    for (const w of doms[focus.ck]) {
+      const tc = coords[w.ck], mx = (fc.x1 + tc.x1) / 2, my = (fc.y1 + tc.y1) / 2 - 14;
+      out += `<path d="M ${fc.x1.toFixed(1)} ${fc.y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${tc.x1.toFixed(1)} ${tc.y1.toFixed(1)}" fill="none" stroke="#1e40af" stroke-width="1.3" opacity="0.65" marker-end="url(#p3-arr-win)"/>`;
+    }
+    for (const b of domBy[focus.ck]) {
+      const bc = coords[b.ck], mx = (bc.x1 + fc.x1) / 2, my = (bc.y1 + fc.y1) / 2 + 12;
+      out += `<path d="M ${bc.x1.toFixed(1)} ${bc.y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${fc.x1.toFixed(1)} ${fc.y1.toFixed(1)}" fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.78" marker-end="url(#p3-arr-dom)"/>`;
+    }
+  }
+
+  const related = new Set();
+  if (focus) {
+    related.add(focus.ck);
+    doms[focus.ck].forEach(o => related.add(o.ck));
+    domBy[focus.ck].forEach(o => related.add(o.ck));
+  }
+  const boxes = items.map(a => ({ x1: coords[a.ck].x1 - 9, y1: coords[a.ck].y1 - 9, x2: coords[a.ck].x1 + 9, y2: coords[a.ck].y1 + 9 }));
+  boxes.push({ x1: G.Q1_R - 110, y1: G.Q1_T, x2: G.Q1_R, y2: G.Q1_T + 24 });
+  const lblCands = [
+    [11, -8, "start"], [11, 13, "start"], [-11, -8, "end"], [-11, 13, "end"],
+    [11, 4, "start"], [-11, 4, "end"], [0, -14, "middle"], [0, 18, "middle"],
+    [16, -22, "start"], [-16, -22, "end"], [16, 24, "start"], [-16, 24, "end"],
+    [28, -14, "start"], [-28, -14, "end"], [28, 18, "start"], [-28, 18, "end"],
+    [0, -28, "middle"], [0, 32, "middle"], [24, -34, "start"], [-24, -34, "end"],
+    [24, 36, "start"], [-24, 36, "end"], [42, 0, "start"], [-42, 0, "end"],
+  ];
+  const heroLbls = {};
+  for (const a of [...items].sort((x, y) => (isFront[y.ck] ? 1 : 0) - (isFront[x.ck] ? 1 : 0))) {
+    const { x1: px, y1: py } = coords[a.ck];
+    const w = a.info.short.length * 6.8 + 10, h = 15;
+    let pick = null;
+    for (const [dx, dy, anc] of lblCands) {
+      const tx = px + dx, ty = py + dy;
+      const bx1 = anc === "start" ? tx : anc === "end" ? tx - w : tx - w / 2;
+      const bx2 = bx1 + w, by1 = ty - 11, by2 = by1 + h;
+      if (bx1 < G.OX + 6 || bx2 > G.Q1_R - 6 || by1 < G.Q1_T + 6 || by2 > G.OY - 6) continue;
+      if (!boxes.some(b => !(bx2 < b.x1 || bx1 > b.x2 || by2 < b.y1 || by1 > b.y2))) {
+        pick = { tx, ty, anc, bx1, by1, bx2, by2, dist: Math.hypot(dx, dy) };
+        break;
+      }
+    }
+    if (!pick) pick = { tx: px + 11, ty: py - 8, anc: "start", dist: 14 };
+    else boxes.push({ x1: pick.bx1 - 3, y1: pick.by1 - 3, x2: pick.bx2 + 3, y2: pick.by2 + 3 });
+    heroLbls[a.ck] = pick;
+  }
+
+  const draw3Mark = (fam, cx, cy, r, fill, stroke, strW) => {
+    if (fam === "lattice") {
+      const d = r * 1.18;
+      return `<path d="M ${cx.toFixed(1)} ${(cy - d).toFixed(1)} L ${(cx + d).toFixed(1)} ${cy.toFixed(1)} L ${cx.toFixed(1)} ${(cy + d).toFixed(1)} L ${(cx - d).toFixed(1)} ${cy.toFixed(1)} Z" fill="${fill}" stroke="${stroke}" stroke-width="${strW}"/>`;
+    }
+    if (fam === "other") {
+      const h = r * 0.9;
+      return `<rect x="${(cx - h).toFixed(1)}" y="${(cy - h).toFixed(1)}" width="${(2 * h).toFixed(1)}" height="${(2 * h).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strW}"/>`;
+    }
+    if (fam === "prequantum") {
+      const t = r * 1.15;
+      return `<path d="M ${cx.toFixed(1)} ${(cy - t).toFixed(1)} L ${(cx + t).toFixed(1)} ${(cy + t * 0.8).toFixed(1)} L ${(cx - t).toFixed(1)} ${(cy + t * 0.8).toFixed(1)} Z" fill="${fill}" stroke="${stroke}" stroke-width="${strW}" stroke-linejoin="round"/>`;
+    }
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strW}"/>`;
+  };
+
+  for (const a of items) {
+    const c = coords[a.ck], front = isFront[a.ck], isFoc = focus && focus.ck === a.ck;
+    const op = !focus || related.has(a.ck) ? 1 : 0.35, col = a.info.color;
+    const fill = front ? col : "#ffffff", strW = front ? 1.5 : 1.9;
+    const rH = (front ? 5.6 : 4.6) + (isFoc ? 1.4 : 0), rS = (front ? 4.4 : 3.6) + (isFoc ? 1.1 : 0);
+    out += `<g class="p3-node" data-ck="${a.ck}" tabindex="0" role="button" opacity="${op}">`;
+    if (isFoc) {
+      for (const [px, py, rr] of [[c.x1, c.y1, rH + 4.5], [c.x2, c.y2, rS + 4], [c.x4, c.y4, rS + 4]]) {
+        out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(1)}" fill="${col}" opacity="0.16"/>`;
+      }
+    }
+    out += draw3Mark(a.info.family, c.x1, c.y1, rH + 1.8, "#ffffff", "#ffffff", 1.2);
+    out += draw3Mark(a.info.family, c.x2, c.y2, rS + 1.6, "#f7f6f1", "#f7f6f1", 1.2);
+    out += draw3Mark(a.info.family, c.x4, c.y4, rS + 1.6, "#f7f6f1", "#f7f6f1", 1.2);
+    out += draw3Mark(a.info.family, c.x1, c.y1, rH, fill, col, strW);
+    out += draw3Mark(a.info.family, c.x2, c.y2, rS, fill, col, strW);
+    out += draw3Mark(a.info.family, c.x4, c.y4, rS, fill, col, strW);
+    for (const [px, py] of [[c.x1, c.y1], [c.x2, c.y2], [c.x4, c.y4]]) {
+      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="transparent"/>`;
+    }
+    out += `</g>`;
+    const lb = heroLbls[a.ck];
+    if (lb.dist > 19) {
+      const lx = lb.anc === "start" ? lb.tx - 2 : lb.anc === "end" ? lb.tx + 2 : lb.tx;
+      out += `<line x1="${c.x1.toFixed(1)}" y1="${c.y1.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(lb.ty - 3).toFixed(1)}" stroke="${front ? col : "#9ca3af"}" stroke-width="0.75" opacity="${(op * 0.55).toFixed(2)}"/>`;
+    }
+    out += `<text x="${lb.tx.toFixed(1)}" y="${lb.ty.toFixed(1)}" text-anchor="${lb.anc}" class="p3-lbl" fill="${front ? col : "#6b7280"}" fill-opacity="${op}">${a.info.short}</text>`;
+    if (isFoc) {
+      const q2Left = c.x2 > G.Q2_L + 72;
+      out += `<text x="${(q2Left ? c.x2 - 9 : c.x2 + 9).toFixed(1)}" y="${(c.y2 < G.Q1_T + 26 ? c.y2 + 15 : c.y2 - 9).toFixed(1)}" text-anchor="${q2Left ? "end" : "start"}" class="p3-lbl-wing" fill="${col}">${fmtBytes(a.wire)}</text>`;
+      const q4Left = c.x4 > G.OX + 135;
+      out += `<text x="${(q4Left ? c.x4 - 10 : c.x4 + 10).toFixed(1)}" y="${(c.y4 > G.Q4_B - 24 ? c.y4 - 9 : c.y4 + 15).toFixed(1)}" text-anchor="${q4Left ? "end" : "start"}" class="p3-lbl-wing" fill="${col}">${fmtTime(a.sign)} · ${fmtBytes(a.wire)}</text>`;
+    }
+  }
+
+  svgEl.innerHTML = out;
+  svgEl.querySelectorAll(".p3-node").forEach(g => {
+    const ck = g.dataset.ck;
+    g.addEventListener("mouseenter", () => { state.p3Hover = ck; renderPareto3Way(); });
+    g.addEventListener("mouseleave", () => { state.p3Hover = null; renderPareto3Way(); });
+    g.addEventListener("click", () => { state.p3Pin = state.p3Pin === ck ? null : ck; renderPareto3Way(); });
+  });
+
+  const fCard = document.getElementById("p3-frontier-card");
+  if (fCard) {
+    const chips = frontier.map(a =>
+      `<button type="button" class="p3-chip ${a.ck === "blincs_128" ? "blincs" : ""} ${state.p3Pin === a.ck ? "active" : ""}" data-p3chip="${a.ck}">${sw(a.info)}${a.info.short}</button>`
+    ).join("");
+    fCard.innerHTML = `
+      <div class="p3-label">Active 3-way Pareto frontier</div>
+      <h3><span>${frontier.length} of ${items.length} optimal</span><span class="p3-badge-dom">${items.length - frontier.length} dominated</span></h3>
+      <div class="p3-chips">${chips}</div>
+    `;
+    fCard.querySelectorAll("[data-p3chip]").forEach(btn => {
+      const ck = btn.dataset.p3chip;
+      btn.onmouseenter = () => { if (state.p3Hover !== ck) { state.p3Hover = ck; renderPareto3Way(); } };
+      btn.onmouseleave = () => { if (state.p3Hover === ck) { state.p3Hover = null; renderPareto3Way(); } };
+      btn.onclick = () => { state.p3Pin = state.p3Pin === ck ? null : ck; renderPareto3Way(); };
+    });
+  }
+
+  if (focus) {
+    const front = isFront[focus.ck], wins = doms[focus.ck], bosses = domBy[focus.ck];
+    const badge = front ? `<span class="p3-badge-opt">3-way optimal</span>` : `<span class="p3-badge-dom">Dominated (${bosses.length})</span>`;
+    let domHtml = "";
+    if (wins.length) {
+      domHtml += `<div style="margin-top:6px;font-weight:600;color:var(--ink)">Strictly dominates on all 3 axes:</div><ul class="p3-dom-list">` +
+        wins.map(w => `<li><b>${w.info.short}</b>: <b>${fmtRatio(focus.sign, w.sign)}</b> sign · <b>${fmtRatio(focus.verify, w.verify)}</b> verify · <b>${fmtRatio(focus.wire, w.wire)}</b> smaller</li>`).join("") +
+        `</ul>`;
+    } else if (front) {
+      domHtml += `<div style="margin-top:6px">Undominated in the active set — no active scheme beats it on Sign, Verify, and ${wireLabel()} simultaneously.</div>`;
+    }
+    if (bosses.length) {
+      domHtml += `<div style="margin-top:6px">Strictly beaten on all 3 axes by <b>${bosses.map(b => b.info.short).join(", ")}</b>.</div>`;
+    }
+    insp.innerHTML = `
+      <div class="p3-label">${state.p3Pin === focus.ck ? "Pinned contender (click again to unpin)" : "Hovered contender"}</div>
+      <h3><span>${focus.info.short}</span>${badge}</h3>
+      <div style="font-size:11px;color:var(--muted)">${focus.info.assumption || ""}</div>
+      <div class="p3-metrics">
+        <div class="p3-metric"><div class="k">Sign (${msg})</div><div class="v">${fmtTime(focus.sign)}</div></div>
+        <div class="p3-metric"><div class="k">Verify (${msg})</div><div class="v">${fmtTime(focus.verify)}</div></div>
+        <div class="p3-metric"><div class="k">Signature</div><div class="v">${fmtBytes(focus.info.sig_bytes)}</div></div>
+        <div class="p3-metric"><div class="k">Pub key</div><div class="v">${fmtBytes(focus.info.pk_bytes)}</div></div>
+      </div>
+      ${domHtml}
+    `;
+  } else {
+    insp.innerHTML = `
+      <div class="p3-label">Dominance inspector</div>
+      <div style="font-size:11.5px;line-height:1.45">Showing <b>${hostMeta.short}</b> (${msg}, ${wireLabel()}). Hover or click any scheme dot or frontier chip above to trace its Monge fold loop across all three planes and inspect exact dominance ratios.</div>
+    `;
+  }
+}
+
 function renderScaling(containerId, workload) {
   const cs = activeContenders();
   const W = 520, H = 240, ml = 62, mr = 20, mt = 18, mb = 36;
@@ -1891,8 +2389,7 @@ function renderAll() {
   renderProvenance();
   renderProfiles();
   renderHeroBars();
-  renderPareto("pareto-verify", "verify");
-  renderPareto("pareto-sign", "sign");
+  setParetoMode(state.paretoMode);
   renderScaling("scale-verify", "verify");
   renderScaling("scale-sign", "sign");
   renderCards();
@@ -1900,6 +2397,23 @@ function renderAll() {
   renderHostTable();
   renderCortexM();
 }
+
+document.getElementById("btn-pareto-2way").onclick = () => setParetoMode("2way");
+document.getElementById("btn-pareto-3way").onclick = () => setParetoMode("3way");
+document.getElementById("btn-bridge-3way").onclick = () => setParetoMode("3way");
+document.getElementById("p3-steps").onchange = e => { state.p3Steps = e.target.checked; renderPareto3Way(); };
+document.getElementById("p3-loop").onchange = e => { state.p3Loop = e.target.checked; renderPareto3Way(); };
+document.getElementById("p3-scope-pq").onclick = () => {
+  ORDER.forEach(k => { state.enabled[k] = REPORT.contenders[k].group !== "prequantum" && REPORT.contenders[k].default_on !== false; });
+  state.p3Pin = null; renderAll();
+};
+document.getElementById("p3-scope-hash").onclick = () => {
+  ORDER.forEach(k => { state.enabled[k] = REPORT.contenders[k].group === "pq-hash"; });
+  state.p3Pin = null; renderAll();
+};
+document.getElementById("p3-scope-def").onclick = () => {
+  state.enabled = defaultEnabled(); state.p3Pin = null; renderAll();
+};
 
 renderAll();
 window.addEventListener("beforeprint", () => {

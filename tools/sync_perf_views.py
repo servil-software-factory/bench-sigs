@@ -3,7 +3,7 @@
 
 Reads one canonical `results/<run>/raw/*.tsv` directory, writes `docs/metrics.json`
 (single machine-readable source of truth), and deterministically syncs or checks:
-  - `docs/pareto-3way.html`
+  - `docs/pareto-3way.html` (verified as a zero-data redirect to `./index.html?view=3way#pareto`)
   - `README.md` (between `<!-- BEGIN:CANONICAL_7HOST_TABLE -->` markers)
   - optional `--blincs-paper PATH` (`docs/index.html`: SCHEMES JSON, table, prose)
 
@@ -157,39 +157,24 @@ def render_readme_table(metrics: dict) -> str:
     return "\n".join(lines)
 
 
-def patch_pareto_html(html: str, metrics: dict) -> str:
-    """Update the embedded JSON `const SCHEMES = [...];` numbers and dataset tag in pareto-3way.html."""
-    m6 = metrics["hosts"]["apple-m6"]["contenders"]
-    m4 = metrics["hosts"]["apple-m4"]["contenders"]
-    z5 = metrics["hosts"]["x86-9700x"]["contenders"]
+PARETO_REDIRECT_HTML = (
+    '<!doctype html>\n'
+    '<html lang="en">\n'
+    '<meta charset="utf-8">\n'
+    '<meta http-equiv="refresh" content="0;url=./index.html?view=3way#pareto">\n'
+    '<link rel="canonical" href="./index.html?view=3way#pareto">\n'
+    '<title>Three-Way Post-Quantum Signature Trade-Offs — bench-sigs</title>\n'
+    '<p>The interactive 3-way Pareto frontier now lives directly on the main '
+    '<a href="./index.html?view=3way#pareto">7-host bench-sigs dashboard</a> '
+    '(all 7 hosts, all message sizes, Sig-only vs. VK+Sig, live data).</p>\n'
+    '</html>\n'
+)
 
-    pat = re.compile(r"(const SCHEMES = )(\[.*?\n\])(;)", re.DOTALL)
-    m = pat.search(html)
-    if not m:
-        raise ValueError("pareto-3way.html missing `const SCHEMES = [...];` block")
-    schemes = json.loads(m.group(2))
-    for item in schemes:
-        cid = PARETO_ID_TO_CONTENDER.get(item.get("id", ""))
-        if not cid or cid not in m6:
-            continue
-        mm = item.get("m")
-        if not isinstance(mm, dict):
-            continue
-        updates = {
-            "m6_64": (m6[cid]["sign"]["64 B"], m6[cid]["verify"]["64 B"]),
-            "m6_1m": (m6[cid]["sign"]["64 B"], m6[cid]["verify"]["1 MiB"]),
-            "zen5_64": (z5[cid]["sign"]["64 B"], z5[cid]["verify"]["64 B"]),
-            "m4_64": (m4[cid]["sign"]["64 B"], m4[cid]["verify"]["64 B"]),
-        }
-        for key, (sg, vg) in updates.items():
-            if key in mm and isinstance(mm[key], dict):
-                mm[key]["sign"] = round(sg, 3)
-                mm[key]["verify"] = round(vg, 3)
-    dumped = json.dumps(schemes, indent=2)
-    out = html[: m.start(2)] + dumped + html[m.end(2) :]
-    dataset = Path(metrics["results_dir"]).name
-    out = re.sub(r"2026-\d{2}-\d{2}-blincs-128(?:-[a-z0-9]+)?", dataset, out)
-    return out
+
+def patch_pareto_html(html: str, metrics: dict) -> str:
+    """Keep docs/pareto-3way.html as a deterministic zero-data redirect to the promoted front-page 3-way view."""
+    del html, metrics
+    return PARETO_REDIRECT_HTML
 
 
 def fmt_us_cell(us: float) -> str:
@@ -287,24 +272,9 @@ def run_self_test() -> int:
             for h, lbl, arch in HOSTS
         },
     }
-    pareto_in = (
-        'const SCHEMES = [\n'
-        '{\n  "id": "blincs",\n  "m": {\n'
-        '    "m6_64": { "sign": 9999.0, "verify": 99.0, "approx": false },\n'
-        '    "m6_1m": { "sign": 9999.0, "verify": 999.0, "approx": false },\n'
-        '    "zen5_64": { "sign": 9999.0, "verify": 99.0, "approx": false },\n'
-        '    "m4_64": { "sign": 9999.0, "verify": 99.0, "approx": false }\n'
-        '  }\n}\n];\n<!-- dataset 2026-12-10-blincs-128 -->'
-    )
-    pareto_out = patch_pareto_html(pareto_in, sample_metrics)
-    assert '"sign": 1620.0' in pareto_out and '"verify": 7.35' in pareto_out, pareto_out
-    assert "2026-12-11-test" in pareto_out, pareto_out
-    assert pareto_out != pareto_in
-    try:
-        patch_pareto_html("<html>no schemes block</html>", sample_metrics)
-        raise AssertionError("planted fault: missing SCHEMES block was not rejected")
-    except ValueError:
-        pass
+    pareto_out = patch_pareto_html("<html>stale copy</html>", sample_metrics)
+    assert "./index.html?view=3way#pareto" in pareto_out, pareto_out
+    assert "const SCHEMES" not in pareto_out, pareto_out
 
     paper_in = (
         '<strong>BLINCS</strong> (<strong>1.73 ms</strong> sign, <strong>10.3 µs</strong> verify) '

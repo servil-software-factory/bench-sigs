@@ -1,3 +1,3 @@
-# git-bolt-pins-v2
-actions/checkout	11d5960a326750d5838078e36cf38b85af677262	tree:blake3:7d9485e174dce5ca392a6919577be18e7241d8f61075503dc10cd6360e637a7e
-servil-software-factory/.github	279dc30b429a323e9fda032c2d02774ca6cd0fc5	tree:blake3:6451752667a69b42f3fa3acd28117d4e18c63236a24755370b6b83f021d73e63
+# git-bolt-pins-v4
+actions/checkout	11d5960a326750d5838078e36cf38b85af677262	tree	b3:fpa8brbmvkjwme9ad4cneyz1hss43p7p21tn0fe11kb3c3k3f9z1
+servil-software-factory/.github	98c884b780a6db84cd4a331086bf03096457db3d	tree	b3:5ghzt5jr7k0vq4gfz6z2spdt9fmat8wmbvmz4gg3qwgtqxx948s1
